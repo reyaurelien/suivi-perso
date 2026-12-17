@@ -5,81 +5,632 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
-<title>Test de connexion</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Santé">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111417" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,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">
+<title>Suivi santé</title>
 <style>
-  :root { color-scheme: light dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0 auto; max-width: 480px; font: 16px/1.45 -apple-system, system-ui, sans-serif;
-    padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
-      calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
-  h1 { font-size: 22px; margin: 0 0 6px; }
-  label { display: block; margin: 18px 0 6px; font-weight: 600; }
-  input, button { width: 100%; min-height: 48px; font: inherit; border-radius: 10px; padding: 10px 12px; }
-  input { border: 1px solid #8a94a3; }
-  button { margin-top: 20px; border: 0; background: #1f3a5f; color: #fff; font-weight: 600; }
-  button:disabled { opacity: .55; }
-  ul { list-style: none; padding: 0; margin: 20px 0 0; }
-  li { padding: 10px 0; border-top: 1px solid #8a94a355; overflow-wrap: anywhere; }
+:root {
+  color-scheme: light dark;
+  --fond: #f4f5f7; --carte: #ffffff; --encre: #15191e; --encre2: #58616c; --trait: #dde1e6;
+  --accent: #1c5cab; --sur-accent: #ffffff; --serie: #2a78d6; --ancien: #8b949e; --zone: #eceff2;
+  --bon: #0a6b2c; --attention: #8a4b00; --danger: #b3261e;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --fond: #111417; --carte: #1b1f24; --encre: #eef1f4; --encre2: #a5aeb8; --trait: #31373e;
+  --accent: #7fb2f0; --sur-accent: #0d1b2c; --serie: #3987e5; --ancien: #7d8792; --zone: #252a30;
+  --bon: #6fce8c; --attention: #f0b45c; --danger: #ff9a91;
+} }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.4 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; }
+button, input, textarea { font: inherit; color: inherit; }
+button { min-height: 44px; cursor: pointer; border: 0; background: none; border-radius: 10px; padding: 8px 14px; }
+:focus-visible { outline: 3px solid var(--serie); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 1040px; margin: auto;
+  padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 4px calc(16px + env(safe-area-inset-left)); }
+h1 { font-size: 22px; }
+h2 { font-size: 17px; }
+main { max-width: 1040px; margin: auto; padding: 8px calc(16px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+nav { position: fixed; z-index: 5; inset: auto 0 0 0; display: flex; background: var(--carte); border-top: 1px solid var(--trait);
+  padding: 6px calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); }
+nav button { flex: 1; min-height: 48px; font-weight: 600; color: var(--encre2); }
+nav button[aria-current] { color: var(--accent); background: var(--zone); }
+.carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+.discret { color: var(--encre2); font-size: 14px; }
+.principal { background: var(--accent); color: var(--sur-accent); font-weight: 600; width: 100%; min-height: 50px; }
+.secondaire { border: 1px solid var(--trait); background: var(--carte); font-weight: 600; }
+.lien { color: var(--accent); font-weight: 600; padding: 8px 6px; }
+.rouge { color: var(--danger); }
+button:disabled { opacity: .55; cursor: default; }
+.message { border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--trait); border-left: 5px solid var(--encre2); background: var(--carte); }
+.message.erreur { border-left-color: var(--danger); }
+.message.succes { border-left-color: var(--bon); }
+.message ul { margin: 6px 0 0; padding-left: 20px; }
+/* accueil */
+.poids { font-size: 46px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+.poids small { font-size: 20px; font-weight: 600; color: var(--encre2); letter-spacing: 0; }
+.ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid var(--trait); }
+.ligne > :last-child { text-align: right; }
+.ligne strong { white-space: nowrap; }
+.bon { color: var(--bon); } .attention { color: var(--attention); }
+details > summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+.periodes { display: flex; gap: 6px; margin: 4px 0 12px; }
+.periodes button { flex: 1; border: 1px solid var(--trait); background: var(--carte); font-weight: 600; padding: 8px 4px; }
+.periodes button[aria-pressed=true] { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
+.graphe { position: relative; margin-top: 8px; touch-action: pan-y; }
+.graphe svg { display: block; width: 100%; height: auto; overflow: visible; }
+.graphe text { font-size: 12px; fill: var(--encre2); }
+.bulle { position: absolute; top: 0; pointer-events: none; background: var(--encre); color: var(--carte); border-radius: 8px; padding: 5px 9px; font-size: 13px; white-space: nowrap; transform: translateX(-50%); }
+/* saisie */
+.champ { display: grid; grid-template-columns: 1fr 112px; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--trait); }
+.champ:first-of-type { border-top: 0; }
+.champ label { font-weight: 600; }
+.champ label span { display: block; font-weight: 400; }
+input, textarea { width: 100%; min-height: 46px; font-size: 17px; border: 1px solid var(--ancien); border-radius: 10px; background: var(--fond); padding: 8px 12px; }
+.champ input { text-align: right; font-variant-numeric: tabular-nums; }
+.champ input[type=date] { -webkit-appearance: none; appearance: none; text-align: center; }
+.champ.date { grid-template-columns: 1fr 170px; }
+[aria-invalid=true] { border: 2px solid var(--danger); }
+.faute { grid-column: 1 / -1; color: var(--danger); font-size: 14px; }
+.actions { position: sticky; bottom: calc(61px + env(safe-area-inset-bottom)); z-index: 4; display: flex; gap: 8px; padding: 8px 0; background: var(--fond); }
+/* historique */
+.annee { margin: 18px 0 6px; }
+.mesure { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; margin-bottom: 8px; }
+.mesure > summary { color: var(--encre); font-size: 16px; font-weight: 400; min-height: 52px; padding: 8px 14px; justify-content: space-between; gap: 10px; }
+.mesure .corps { padding: 0 14px 12px; }
+.mesure .ligne { padding: 7px 0; }
+.boutons { display: flex; gap: 8px; margin-top: 10px; }
+.boutons button { flex: 1; }
+dialog { border: 0; border-radius: 16px; padding: 20px; width: min(400px, calc(100vw - 32px)); background: var(--carte); color: var(--encre); }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog ul { padding-left: 20px; }
+.case { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 10px 0; }
+.case input { width: 22px; min-height: 22px; flex: none; }
+#connexion { max-width: 460px; margin: auto; }
+#connexion label.titre { display: block; font-weight: 600; margin: 14px 0 6px; }
+@media (min-width: 800px) {
+  main { padding-bottom: 32px; }
+  nav { position: static; max-width: 1040px; margin: auto; background: none; border: 0; padding: 4px 16px; gap: 8px; }
+  nav button { flex: none; padding: 8px 20px; }
+  #accueil .colonnes { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+  #saisie, #historique { max-width: 620px; margin: auto; }
+  .actions { bottom: 0; }
+}
 </style>
 </head>
 <body>
-<h1>Test de connexion</h1>
-<p>Page provisoire. Elle n'affiche aucune mesure et n'enregistre rien sur l'appareil.</p>
-<form id="formulaire">
-  <label for="url">URL du script (se termine par /exec)</label>
-  <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-  <label for="phrase">Phrase de passe</label>
-  <input id="phrase" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-  <button id="bouton">Tester</button>
-</form>
-<ul id="resultats" aria-live="polite"></ul>
-<script>
-const $ = id => document.getElementById(id);
+<header><h1>Suivi santé</h1><button id="deconnecter" class="lien" hidden>Déconnexion</button></header>
+<nav id="navigation" aria-label="Pages" hidden>
+  <button data-page="accueil">Accueil</button><button data-page="saisie">Saisir</button><button data-page="historique">Historique</button>
+</nav>
+<main>
+  <div id="etat" aria-live="polite"></div>
 
-async function appeler(url, requete) {
+  <form id="connexion" class="carte" hidden>
+    <h2>Connexion</h2>
+    <label class="titre" for="url">URL du script (se termine par /exec)</label>
+    <input id="url" name="username" type="text" inputmode="url" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <label class="titre" for="phrase">Phrase de passe</label>
+    <input id="phrase" name="password" type="password" autocomplete="current-password" required>
+    <label class="case"><input id="memoriser" type="checkbox" checked><span>Rester connecté sur cet appareil</span></label>
+    <p class="discret">L'URL, la phrase et une copie des mesures restent alors dans ce navigateur. « Déconnexion » les efface.</p>
+    <button class="principal" style="margin-top:14px">Se connecter</button>
+  </form>
+
+  <section id="accueil" hidden><div class="colonnes"><div id="resume"></div><div id="graphiques"></div></div></section>
+
+  <section id="saisie" hidden>
+    <form id="formulaire" novalidate>
+      <div class="carte"><h2 id="titre-saisie">Nouvelle mesure</h2><div id="champs-balance"></div></div>
+      <div class="carte"><h2>Mensurations <span class="discret">facultatif</span></h2><div id="champs-corps"></div></div>
+      <div class="carte"><label for="commentaire"><strong>Commentaire</strong> <span class="discret">facultatif</span></label>
+        <textarea id="commentaire" rows="2" maxlength="500" style="margin-top:8px"></textarea></div>
+      <div class="actions"><button type="button" id="annuler" class="secondaire" hidden>Annuler</button><button id="enregistrer" class="principal">Enregistrer</button></div>
+    </form>
+  </section>
+
+  <section id="historique" hidden></section>
+</main>
+<dialog id="dialogue" aria-labelledby="dialogue-titre">
+  <h2 id="dialogue-titre"></h2><div id="dialogue-corps" style="margin-top:8px"></div>
+  <div class="boutons"><button class="secondaire" data-reponse="non">Annuler</button><button class="principal" data-reponse="oui"></button></div>
+</dialog>
+
+<script>
+'use strict';
+/* Aucune mesure, URL ou phrase de passe dans ce fichier. */
+const BALANCE = [
+  ['poids_kg', 'Poids', 'kg'], ['masse_grasse_pct', 'Masse grasse', '%'], ['masse_hydrique_pct', 'Masse hydrique', '%'],
+  ['masse_musculaire_pct', 'Masse musculaire', '%'], ['masse_osseuse_pct', 'Masse osseuse', '%'], ['calories_kcal', 'Calories', 'kcal']];
+const CORPS = [['tour_taille_cm', 'Tour de taille', 'cm', 'au nombril'], ['tour_cou_cm', 'Tour de cou', 'cm'], ['tour_poitrine_cm', 'Tour de poitrine', 'cm']];
+const CHAMPS = BALANCE.concat(CORPS);
+const INTERRUPTION = 60;      // jours : au-delà, la courbe est coupée
+const ETENDUE_MIN = 14;       // jours couverts au minimum pour annoncer une tendance
+const SEUIL_STABLE = 0.1;     // par semaine
+const VARIATION_RAPIDE = 1;   // kg par semaine
+const CLES = { acces: 'sante.acces', copie: 'sante.copie', brouillon: 'sante.brouillon' };
+
+const $ = id => document.getElementById(id);
+let acces = null, donnees = null, edition = null, idNouvelle = null, enCours = false, periode = 'tout';
+
+/* ---------- Outils ---------- */
+function el(balise, options = {}, ...enfants) {
+  const n = document.createElement(balise);
+  for (const [k, v] of Object.entries(options)) {
+    if (k === 'classe') n.className = v; else if (k === 'clic') n.addEventListener('click', v);
+    else if (v === true) n.setAttribute(k, ''); else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  n.append(...enfants.filter(e => e != null));
+  return n;
+}
+function svg(balise, attributs, texte) {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', balise);
+  for (const [k, v] of Object.entries(attributs)) n.setAttribute(k, v);
+  if (texte != null) n.textContent = texte;
+  return n;
+}
+const nb = (v, d) => v.toLocaleString('fr-FR', { minimumFractionDigits: d ?? 0, maximumFractionDigits: d ?? 2 });
+const signe = (v, d = 1) => { const a = Number(Math.abs(v).toFixed(d)); return (a === 0 ? '' : v > 0 ? '+' : '−') + nb(a, d); };
+const dateFr = iso => iso.split('-').reverse().join('/');
+const jour = iso => Date.parse(iso + 'T00:00:00Z') / 864e5;
+const isoJour = j => new Date(j * 864e5).toISOString().slice(0, 10);
+function aujourdhui() { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); }
+function uuid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const o = crypto.getRandomValues(new Uint8Array(16)); o[6] = o[6] & 15 | 64; o[8] = o[8] & 63 | 128;
+  return [...o].map((x, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + x.toString(16).padStart(2, '0')).join('');
+}
+const lireCle = c => { try { return JSON.parse(localStorage.getItem(c)); } catch { return null; } };
+const ecrireCle = (c, v) => { try { v == null ? localStorage.removeItem(c) : localStorage.setItem(c, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
+const il = j => j <= 0 ? "aujourd'hui" : j === 1 ? 'hier' : 'il y a ' + nb(j) + ' jours';
+
+function message(texte, type = '', details = [], action) {
+  $('etat').replaceChildren();
+  if (!texte) return;
+  $('etat').append(el('div', { classe: 'message ' + type }, texte,
+    details.length ? el('ul', {}, ...details.map(d => el('li', {}, d))) : null,
+    action ? el('div', {}, el('button', { classe: 'lien', clic: action[1] }, action[0])) : null));
+}
+function confirmer(titre, lignes, bouton) {
+  return new Promise(ok => {
+    const d = $('dialogue');
+    $('dialogue-titre').textContent = titre;
+    $('dialogue-corps').replaceChildren(el('ul', {}, ...lignes.map(l => el('li', {}, l))));
+    d.querySelector('[data-reponse=oui]').textContent = bouton;
+    d.returnValue = 'non';
+    d.onclick = e => { const r = e.target.dataset.reponse; if (r) d.close(r); };
+    d.onclose = () => ok(d.returnValue === 'oui');
+    d.oncancel = () => { d.returnValue = 'non'; };
+    d.showModal();
+  });
+}
+
+/* ---------- Serveur ---------- */
+async function appeler(requete) {
   const controle = new AbortController();
-  const minuterie = setTimeout(() => controle.abort(), 30000);
+  const minuterie = setTimeout(() => controle.abort(), 40000);
   try {
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(requete), credentials: 'omit', cache: 'no-store', signal: controle.signal });
-    return JSON.parse(await r.text());
+    const r = await fetch(acces.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ phrase: acces.phrase, ...requete }), credentials: 'omit', cache: 'no-store', signal: controle.signal });
+    const reponse = JSON.parse(await r.text());
+    if (typeof reponse.ok !== 'boolean') throw new Error();
+    return reponse;
+  } catch {
+    return { ok: false, code: 'reseau', message: 'Pas de réponse du serveur.', details: [] };
   } finally { clearTimeout(minuterie); }
 }
-
-function afficher(reussi, texte) {
-  const li = document.createElement('li');
-  li.textContent = (reussi ? '✅ ' : '❌ ') + texte;
-  $('resultats').append(li);
+async function actualiser() {
+  const demande = acces;
+  if (!donnees) message('Chargement des mesures…');
+  const r = await appeler({ action: 'lire' });
+  if (acces !== demande) return false;           // déconnexion entre-temps
+  if (!r.ok) {
+    if (r.code === 'acces') { deconnecter(false); message(r.message, 'erreur'); }
+    else message(donnees ? 'Mise à jour impossible : données de la dernière connexion.' : r.message, 'erreur', donnees ? [r.message] : r.details, ['Réessayer', actualiser]);
+    return false;
+  }
+  donnees = { mesures: r.mesures, parametres: r.parametres, anomalies: r.anomalies };
+  retenir();
+  if (r.anomalies.length) message('Des lignes du Sheet sont illisibles.', 'erreur', r.anomalies.map(a => 'Ligne ' + a.ligne + ' : ' + a.colonnes.join(', ')));
+  else if (!$('etat').querySelector('.succes')) message('');
+  afficher();
+  return true;
+}
+function retenir() { if (acces.memoriser) ecrireCle(CLES.copie, donnees); }
+function integrer(m) {
+  if (!donnees) return;
+  donnees.mesures = donnees.mesures.filter(x => x.id !== m.id).concat(m).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  retenir(); afficher();
 }
 
-$('formulaire').addEventListener('submit', async e => {
-  e.preventDefault();
-  const url = $('url').value.trim();
-  $('resultats').replaceChildren();
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) {
-    return afficher(false, 'URL attendue : https://script.google.com/macros/s/…/exec');
-  }
-  $('bouton').disabled = true;
-  $('bouton').textContent = 'Test en cours…';
-  try {
-    const debut = performance.now();
-    const lecture = await appeler(url, { phrase: $('phrase').value, action: 'lire' });
-    const duree = ((performance.now() - debut) / 1000).toFixed(1).replace('.', ',');
-    if (!lecture.ok) afficher(false, lecture.message);
-    else {
-      afficher(true, 'Lecture réussie en ' + duree + ' s : ' + lecture.mesures.length + ' mesures');
-      afficher(lecture.anomalies.length === 0, 'Lignes anormales : ' + lecture.anomalies.length);
-      const refus = await appeler(url, { phrase: 'mauvaise phrase', action: 'lire' });
-      afficher(refus.code === 'acces' && !refus.mesures, 'Mauvaise phrase refusée, aucune mesure transmise');
+/* ---------- Navigation ---------- */
+function aller(page) {
+  for (const p of ['accueil', 'saisie', 'historique']) $(p).hidden = p !== page;
+  for (const b of $('navigation').children) b.dataset.page === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  if (page === 'accueil') dessinerGraphiques();
+  scrollTo(0, 0);
+}
+function ouvrir() {
+  $('connexion').hidden = true; $('navigation').hidden = false; $('deconnecter').hidden = false;
+  restaurerBrouillon();
+  afficher(); aller('accueil');
+}
+function deconnecter(effacerBrouillon = true) {
+  acces = null; donnees = null; edition = null;
+  ecrireCle(CLES.acces, null); ecrireCle(CLES.copie, null);
+  if (effacerBrouillon) { ecrireCle(CLES.brouillon, null); viderFormulaire(); }
+  for (const p of ['accueil', 'saisie', 'historique', 'navigation', 'deconnecter']) $(p).hidden = true;
+  for (const p of ['resume', 'graphiques', 'historique']) $(p).replaceChildren();
+  indices();
+  $('phrase').value = ''; $('connexion').hidden = false;
+}
+function afficher() { afficherResume(); dessinerGraphiques(); afficherHistorique(); indices(); }
+
+/* ---------- Calculs ---------- */
+const avec = champ => donnees.mesures.filter(m => m[champ] !== null);
+const param = (cle, type = 'number') => typeof donnees.parametres[cle] === type ? donnees.parametres[cle] : null;
+/** Régression linéaire : pente par semaine, sur la première fenêtre qui contient assez de mesures. */
+function tendance(mesures, champ) {
+  const mini = param('pesees_min_tendance') ?? 4, ref = jour(aujourdhui());
+  const fenetres = [param('fenetre_tendance_jours') ?? 56, param('fenetre_tendance_large_jours') ?? 112];
+  let points = [], jours = 0;
+  for (jours of fenetres) {
+    points = mesures.filter(m => jour(m.date) > ref - jours && jour(m.date) <= ref + 1).map(m => [jour(m.date), m[champ]]);
+    if (points.length >= mini && points.at(-1)[0] - points[0][0] >= ETENDUE_MIN) {
+      const n = points.length, mx = points.reduce((s, p) => s + p[0], 0) / n, my = points.reduce((s, p) => s + p[1], 0) / n;
+      const pente = points.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / points.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
+      return { pente: pente * 7, n, jours };
     }
-  } catch (x) {
-    afficher(false, 'Réponse absente ou illisible. Vérifie le réseau, l\'URL et le réglage « Tout le monde » du déploiement.');
-  } finally {
-    $('bouton').disabled = false;
-    $('bouton').textContent = 'Tester';
   }
+  return { pente: null, n: points.length, jours, mini };
+}
+
+/* ---------- Accueil ---------- */
+function ligne(nom, sous, valeur, detail, classe = '') {
+  return el('div', { classe: 'ligne' }, el('div', {}, nom, sous ? el('div', { classe: 'discret' }, sous) : null),
+    el('div', {}, el('strong', { classe }, valeur), detail ? el('div', { classe: 'discret' }, detail) : null));
+}
+function repere(nom, mesure, champ, seuil, unite, ancien) {
+  if (seuil === null) return null;
+  const sous = 'repère : moins de ' + nb(seuil) + ' ' + unite;
+  if (!mesure) return ligne(nom, sous, 'À mesurer', ancien ? 'anciennes valeurs non utilisées' : null, 'attention');
+  const ecart = Math.round((mesure[champ] - seuil) * 100) / 100;
+  return ligne(nom, sous, nb(mesure[champ], 1) + ' ' + unite,
+    (ecart < 0 ? '✓ ' + nb(-ecart) + ' en dessous' : ecart === 0 ? '▲ au niveau du repère' : '▲ ' + nb(ecart) + ' au-dessus') + (champ === 'poids_kg' ? '' : ' · ' + dateFr(mesure.date)), ecart < 0 ? 'bon' : 'attention');
+}
+function afficherResume() {
+  const zone = $('resume');
+  zone.replaceChildren();
+  if (!donnees) return;
+  const pesees = avec('poids_kg'), derniere = pesees.at(-1), avant = pesees.at(-2);
+  if (!derniere) { zone.append(el('div', { classe: 'carte' }, el('p', {}, 'Aucune pesée enregistrée.'))); return; }
+  const depuis = jour(aujourdhui()) - jour(derniere.date), limite = param('alerte_pesee_jours') ?? 21;
+  const taille = param('taille_cm'), ratio = param('ratio_taille_max');
+  const debut = param('mensurations_depuis', 'string') || '';
+  const tours = avec('tour_taille_cm'), cous = avec('tour_cou_cm');
+  const toursValides = tours.filter(m => m.date >= debut), cousValides = cous.filter(m => m.date >= debut);
+
+  zone.append(el('div', { classe: 'carte' },
+    el('p', { classe: 'discret' }, 'Dernière pesée · ' + dateFr(derniere.date) + ', ' + il(depuis)),
+    el('p', { classe: 'poids' }, nb(derniere.poids_kg, 1), el('small', {}, ' kg')),
+    avant ? el('p', {}, signe(derniere.poids_kg - avant.poids_kg) + ' kg depuis le ' + dateFr(avant.date)) : null,
+    depuis > limite ? el('p', { classe: 'attention', style: 'margin-top:8px;font-weight:600' }, '▲ Pesée à faire : plus de ' + nb(limite) + ' jours') : null,
+    el('button', { classe: 'principal', style: 'margin-top:14px', clic: () => aller('saisie') }, 'Saisir une mesure')));
+
+  zone.append(el('div', { classe: 'carte' }, el('h2', { style: 'margin-bottom:8px' }, 'Repères'),
+    repere('Tour de taille', toursValides.at(-1), 'tour_taille_cm', taille && ratio ? taille * ratio : null, 'cm', tours.length),
+    repere('Poids', derniere, 'poids_kg', param('poids_repere_kg'), 'kg'),
+    repere('Tour de cou', cousValides.at(-1), 'tour_cou_cm', param('tour_cou_max_cm'), 'cm', cous.length)));
+
+  const carte = el('div', { classe: 'carte' }, el('h2', { style: 'margin-bottom:8px' }, 'Tendances'));
+  for (const [nom, t, unite] of [['Poids', tendance(pesees, 'poids_kg'), 'kg'], ['Tour de taille', tendance(toursValides, 'tour_taille_cm'), 'cm']]) {
+    if (t.pente === null) carte.append(ligne(nom, t.n + (t.n > 1 ? ' mesures' : ' mesure') + ' sur ' + t.jours + ' jours', 'Pas encore', t.n < t.mini ? 'il en faut ' + t.mini : 'il faut ' + ETENDUE_MIN + ' jours d\'écart'));
+    else carte.append(ligne(nom, t.n + ' mesures sur ' + t.jours + ' jours',
+      (Math.abs(t.pente) < SEUIL_STABLE ? '→ stable' : t.pente < 0 ? '↘ en baisse' : '↗ en hausse'), signe(t.pente, 2) + ' ' + unite + ' par semaine'));
+    if (nom === 'Poids' && t.pente !== null && Math.abs(t.pente) > VARIATION_RAPIDE)
+      carte.append(el('p', { classe: 'attention' }, 'Variation rapide. Si elle est involontaire ou inexpliquée, parles-en à un médecin.'));
+  }
+  if (derniere.masse_grasse_pct !== null) carte.append(ligne('Masse grasse', 'estimation de la balance',
+    nb(derniere.poids_kg * derniere.masse_grasse_pct / 100, 1) + ' kg', nb(derniere.masse_grasse_pct, 1) + ' % · suit surtout le poids'));
+  carte.append(el('details', {}, el('summary', {}, 'Comment c\'est calculé'), el('p', { classe: 'discret' },
+    'Tendance : pente de la droite de régression, par semaine, avec au moins ' + (param('pesees_min_tendance') ?? 4) + ' mesures réparties sur ' + ETENDUE_MIN +
+    ' jours. Stable : moins de ' + nb(SEUIL_STABLE) + ' par semaine. Masse grasse en kg = poids × % de masse grasse ÷ 100.')));
+  zone.append(carte);
+}
+
+/* ---------- Graphiques ---------- */
+function dessinerGraphiques() {
+  const zone = $('graphiques');
+  if ($('accueil').hidden) return;
+  zone.replaceChildren();
+  if (!donnees || !donnees.mesures.length) return;
+  zone.append(el('div', { classe: 'periodes', role: 'group', 'aria-label': 'Période' },
+    ...[['6m', '6 mois', 183], ['2a', '2 ans', 731], ['tout', 'Tout', 0]].map(([c, t]) =>
+      el('button', { 'aria-pressed': String(periode === c), clic: () => { periode = c; dessinerGraphiques(); } }, t))));
+  const fin = Math.max(jour(aujourdhui()), jour(donnees.mesures.at(-1).date));
+  const debut = periode === 'tout' ? jour(donnees.mesures[0].date) : fin - (periode === '6m' ? 183 : 731);
+  const mens = param('mensurations_depuis', 'string') || '';
+  const taille = param('taille_cm'), ratio = param('ratio_taille_max');
+  const points = (champ, f = m => m[champ]) => avec(champ).map(m => ({ j: jour(m.date), v: f(m), date: m.date }));
+  zone.append(
+    graphe('Tour de taille', 'cm', points('tour_taille_cm').map(p => ({ ...p, ancien: p.date < mens })), taille && ratio ? taille * ratio : null, debut, fin, 'Points gris : mesures antérieures au ' + (mens ? dateFr(mens) : '') + ', non utilisées dans les calculs.'),
+    graphe('Poids', 'kg', points('poids_kg'), param('poids_repere_kg'), debut, fin),
+    graphe('Masse grasse', 'kg', avec('poids_kg').filter(m => m.masse_grasse_pct !== null).map(m => ({ j: jour(m.date), date: m.date, v: m.poids_kg * m.masse_grasse_pct / 100 })), null, debut, fin, 'Estimation de la balance, sensible à l\'hydratation. Une variation isolée ne veut rien dire.'));
+}
+function graphe(titre, unite, tous, seuil, debut, fin, note) {
+  const pts = tous.filter(p => p.j >= debut && p.j <= fin);
+  const carte = el('div', { classe: 'carte' }, el('h2', {}, titre, el('span', { classe: 'discret' }, ' ' + unite)));
+  if (!pts.length) { carte.append(el('p', { classe: 'discret', style: 'margin-top:8px' }, 'Aucune mesure sur cette période.')); return carte; }
+  const L = Math.max(280, Math.min(660, ($('graphiques').clientWidth || 343) - 34)), H = 200, g = 34, d = 10, h = 14, b = 24;
+  const vals = pts.map(p => p.v).concat(seuil ?? []);
+  let min = Math.min(...vals), max = Math.max(...vals);
+  const pas = [0.5, 1, 2, 5, 10, 20].find(p => (max - min || 1) / p <= 4.5) || 50;
+  min = Math.floor((min - pas * .15) / pas) * pas; max = Math.ceil((max + pas * .15) / pas) * pas;
+  const marge = Math.max(1, (fin - debut) * .01);
+  const X = j => g + (j - debut + marge) / (fin - debut + 2 * marge) * (L - g - d), Y = v => h + (max - v) / (max - min) * (H - h - b);
+  const s = svg('svg', { viewBox: `0 0 ${L} ${H}`, role: 'img', 'aria-label': `${titre} : ${pts.length} mesures, dernière ${nb(pts.at(-1).v, 1)} ${unite} le ${dateFr(pts.at(-1).date)}. Détail dans l'historique.` });
+  // interruptions : bande neutre, courbe coupée
+  const suivis = pts.filter(p => !p.ancien), ancres = suivis.length ? suivis.map(p => p.j).concat(fin) : [];
+  for (let i = 1; i < ancres.length; i++) if (ancres[i] - ancres[i - 1] > INTERRUPTION) {
+    const x1 = X(ancres[i - 1]) + 5, x2 = X(ancres[i]) - (i === ancres.length - 1 ? 0 : 5);
+    if (x2 > x1) s.append(svg('rect', { x: x1, y: h, width: x2 - x1, height: H - h - b, fill: 'var(--zone)' }));
+  }
+  for (let v = min; v <= max + 1e-9; v += pas) s.append(svg('line', { x1: g, x2: L - d, y1: Y(v), y2: Y(v), stroke: 'var(--trait)' }),
+    svg('text', { x: g - 6, y: Y(v) + 4, 'text-anchor': 'end' }, nb(v)));
+  // axe du temps : proportionnel aux dates
+  const a1 = +isoJour(debut).slice(0, 4), a2 = +isoJour(fin).slice(0, 4), reperes = [];
+  if (fin - debut > 500) { for (let a = a1; a <= a2; a++) reperes.push([a + '-01-01', String(a)]); }
+  else for (let a = a1; a <= a2; a++) for (let m = 0; m < 12; m += fin - debut > 250 ? 2 : 1)
+    reperes.push([`${a}-${String(m + 1).padStart(2, '0')}-01`, ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][m]]);
+  let dernierX = -99;
+  for (const [iso, t] of reperes) { const j = jour(iso); if (j < debut - marge || j > fin) continue; const x = X(j);
+    if (x - dernierX < 38 || x > L - 14) continue; dernierX = x;
+    s.append(svg('line', { x1: x, x2: x, y1: H - b, y2: H - b + 4, stroke: 'var(--encre2)' }), svg('text', { x: Math.max(x, g), y: H - 6, 'text-anchor': 'middle' }, t)); }
+  if (seuil !== null && seuil !== undefined) s.append(svg('line', { x1: g, x2: L - d, y1: Y(seuil), y2: Y(seuil), stroke: 'var(--encre2)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }),
+    svg('text', { x: L - d, y: Y(seuil) - 5, 'text-anchor': 'end', style: 'paint-order:stroke;stroke:var(--carte);stroke-width:4px' }, 'repère ' + nb(seuil) + ' ' + unite));
+  let chemin = '';
+  pts.forEach((p, i) => { const q = pts[i - 1]; const lie = q && p.j - q.j <= INTERRUPTION && !q.ancien === !p.ancien && !p.ancien; chemin += (lie ? 'L' : 'M') + X(p.j).toFixed(1) + ' ' + Y(p.v).toFixed(1); });
+  s.append(svg('path', { d: chemin, fill: 'none', stroke: 'var(--serie)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  pts.forEach(p => s.append(svg('circle', { cx: X(p.j), cy: Y(p.v), r: pts.length > 30 ? 3.5 : 4.5, fill: p.ancien ? 'var(--ancien)' : 'var(--serie)', stroke: 'var(--carte)', 'stroke-width': 1.5 })));
+  const viseur = svg('circle', { r: 7, fill: 'none', stroke: 'var(--encre)', 'stroke-width': 2, visibility: 'hidden' });
+  s.append(viseur);
+  const bulle = el('div', { classe: 'bulle', hidden: true }), boite = el('div', { classe: 'graphe' }, s, bulle);
+  const montrer = e => {
+    const r = s.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * L;
+    const p = pts.reduce((m, q) => Math.abs(X(q.j) - x) < Math.abs(X(m.j) - x) ? q : m);
+    viseur.setAttribute('cx', X(p.j)); viseur.setAttribute('cy', Y(p.v)); viseur.setAttribute('visibility', 'visible');
+    bulle.hidden = false; bulle.textContent = dateFr(p.date) + ' · ' + nb(p.v, 1) + ' ' + unite;
+    const l = bulle.offsetWidth / 2, px = X(p.j) / L * r.width;
+    bulle.style.left = Math.min(Math.max(px, l), r.width - l) + 'px';
+    bulle.style.top = (Y(p.v) / H * r.height > 60 ? Y(p.v) / H * r.height - 44 : Y(p.v) / H * r.height + 14) + 'px';
+  };
+  const cacher = () => { bulle.hidden = true; viseur.setAttribute('visibility', 'hidden'); };
+  boite.addEventListener('pointermove', montrer); boite.addEventListener('pointerdown', montrer);
+  boite.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cacher(); });
+  carte.append(boite);
+  if (ancres.some((j, i) => i && j - ancres[i - 1] > INTERRUPTION))
+    carte.append(el('p', { classe: 'discret' }, 'Zones grisées : plus de ' + INTERRUPTION + ' jours sans mesure.'));
+  if (note && (titre !== 'Tour de taille' || pts.some(p => p.ancien))) carte.append(el('p', { classe: 'discret' }, note));
+  return carte;
+}
+
+/* ---------- Saisie ---------- */
+function construireFormulaire() {
+  $('champs-balance').append(el('div', { classe: 'champ date' }, el('label', { for: 'date' }, 'Date'), el('input', { id: 'date', type: 'date', min: '2000-01-01', required: true })));
+  for (const [zone, liste] of [['champs-balance', BALANCE], ['champs-corps', CORPS]])
+    for (const [cle, nom, unite, aide] of liste) $(zone).append(el('div', { classe: 'champ' },
+      el('label', { for: cle }, nom + ' (' + unite + ')', el('span', { classe: 'discret', id: 'indice-' + cle }, aide || '')),
+      el('input', { id: cle, type: 'text', inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'next', maxlength: 8, 'aria-describedby': 'indice-' + cle })));
+}
+function indices() {
+  for (const [cle, , , aide] of CHAMPS) {
+    const p = donnees && avec(cle).filter(m => !edition || m.date < edition.date).at(-1);
+    $('indice-' + cle).textContent = [aide, p ? 'préc. ' + nb(p[cle]) : ''].filter(Boolean).join(' · ');
+  }
+}
+function viderFormulaire() {
+  edition = null; idNouvelle = null;
+  for (const [cle] of CHAMPS) $(cle).value = '';
+  $('commentaire').value = ''; $('date').value = aujourdhui();
+  fautes([]); modeFormulaire();
+}
+function modeFormulaire() {
+  $('titre-saisie').textContent = edition ? 'Corriger la mesure du ' + dateFr(edition.date) : 'Nouvelle mesure';
+  $('annuler').hidden = !edition;
+}
+function lireFormulaire() {
+  const m = { date: $('date').value, commentaire: $('commentaire').value.trim() || null };
+  const problemes = [];
+  if (!m.date) problemes.push({ champ: 'date', message: 'La date est obligatoire.' });
+  for (const [cle, nom] of CHAMPS) {
+    const t = $(cle).value.replace(/\s/g, '').replace(',', '.');
+    m[cle] = t === '' ? null : Number(t);
+    if (t !== '' && !/^\d+(\.\d{1,2})?$/.test(t)) problemes.push({ champ: cle, message: nom + ' : nombre attendu, deux décimales au maximum.' });
+  }
+  if (!problemes.length && CHAMPS.every(([cle]) => m[cle] === null)) problemes.push({ champ: 'poids_kg', message: 'Saisis au moins une mesure.' });
+  return { m, problemes };
+}
+function fautes(liste) {
+  document.querySelectorAll('.faute').forEach(n => n.remove());
+  document.querySelectorAll('[aria-invalid]').forEach(n => n.removeAttribute('aria-invalid'));
+  for (const f of liste) { const c = $(f.champ); if (!c) continue; c.setAttribute('aria-invalid', 'true'); c.parentElement.append(el('div', { classe: 'faute' }, f.message)); }
+  const c = liste.length && $(liste[0].champ);
+  if (c) { c.focus(); c.scrollIntoView({ block: 'center' }); }
+}
+function sauverBrouillon() {
+  const v = {}; for (const [cle] of CHAMPS) v[cle] = $(cle).value;
+  const vide = !edition && Object.values(v).every(x => !x) && !$('commentaire').value;
+  ecrireCle(CLES.brouillon, vide || !acces?.memoriser ? null : { v, date: $('date').value, commentaire: $('commentaire').value, edition, id: idNouvelle });
+}
+function restaurerBrouillon() {
+  viderFormulaire();
+  const b = lireCle(CLES.brouillon);
+  if (!b?.v) return;
+  for (const [cle] of CHAMPS) $(cle).value = b.v[cle] || '';
+  $('date').value = b.date; $('commentaire').value = b.commentaire || '';
+  edition = b.edition || null; idNouvelle = b.id || null; modeFormulaire();
+}
+function corriger(m) {
+  viderFormulaire();
+  edition = { id: m.id, version: m.version, date: m.date };
+  for (const [cle] of CHAMPS) $(cle).value = m[cle] === null ? '' : String(m[cle]).replace('.', ',');
+  $('date').value = m.date; $('commentaire').value = m.commentaire || '';
+  modeFormulaire(); indices(); message(''); sauverBrouillon(); aller('saisie');
+}
+const pareil = (a, b) => ['date', 'commentaire', ...CHAMPS.map(c => c[0])].every(c => (a[c] ?? null) === (b[c] ?? null));
+
+async function enregistrer(e) {
+  e.preventDefault();
+  if (enCours) return;
+  const { m, problemes } = lireFormulaire();
+  fautes(problemes); message('');
+  if (problemes.length) return;
+  const bouton = $('enregistrer');
+  enCours = true; bouton.disabled = true; bouton.textContent = 'Enregistrement…';
+  document.querySelectorAll('#formulaire input, #formulaire textarea').forEach(c => { c.readOnly = true; });
+  try {
+    if (!edition) idNouvelle ||= uuid();
+    sauverBrouillon();
+    const requete = edition ? { action: 'modifier', id: edition.id, version: edition.version, mesure: m } : { action: 'ajouter', mesure: { id: idNouvelle, ...m } };
+    let r = await appeler(requete);
+    if (!r.ok && r.code === 'confirmation') {
+      if (!await confirmer('À vérifier', r.details, 'Enregistrer quand même')) return;
+      r = await appeler({ ...requete, confirme: true });
+    }
+    if (!r.ok) return await echec(r, m);
+    if (r.deja_enregistree && !pareil(r.mesure, m)) {
+      // Un envoi précédent avait abouti sans réponse, puis la saisie a changé.
+      edition = { id: r.mesure.id, version: r.mesure.version, date: r.mesure.date };
+      integrer(r.mesure); modeFormulaire(); sauverBrouillon();
+      return message('Ton premier envoi avait bien été enregistré. Touche de nouveau Enregistrer pour appliquer tes changements.', 'erreur');
+    }
+    reussite(r.mesure);
+  } finally {
+    enCours = false; bouton.disabled = false; bouton.textContent = 'Enregistrer';
+    document.querySelectorAll('#formulaire input, #formulaire textarea').forEach(c => { c.readOnly = false; });
+  }
+}
+function reussite(m) {
+  viderFormulaire(); ecrireCle(CLES.brouillon, null);
+  const v = CHAMPS.find(([c]) => m[c] !== null);
+  message('✓ Enregistré le ' + dateFr(m.date) + ' : ' + v[1].toLowerCase() + ' ' + nb(m[v[0]]) + ' ' + v[2] + '.', 'succes');
+  if (donnees) integrer(m); else actualiser();
+  aller('accueil');
+}
+async function echec(r, m) {
+  scrollTo(0, 0);
+  if (r.code === 'validation') { message(r.message, 'erreur', r.details.filter(d => !$(d.champ)).map(d => d.message)); return fautes(r.details); }
+  if (r.code === 'conflit' && edition) {
+    const id = edition.id;
+    await actualiser();
+    const actuelle = donnees?.mesures.find(x => x.id === id);
+    if (actuelle && pareil(actuelle, m)) return reussite(actuelle);
+    if (actuelle) edition.version = actuelle.version;
+    sauverBrouillon();
+    return message(actuelle ? 'Cette mesure a été changée ailleurs entre-temps. Rien n\'a été écrasé. Vérifie les valeurs ci-dessous : Enregistrer les mettra à la place.' : 'Cette mesure a été supprimée sur un autre appareil.', 'erreur');
+  }
+  if (r.code === 'conflit') { idNouvelle = null; sauverBrouillon(); }   // ajout déjà supprimé ailleurs : nouvel envoi distinct
+  if (r.code === 'acces') { deconnecter(false); return message('Phrase de passe refusée. Reconnecte-toi.', 'erreur'); }
+  message((r.code === 'reseau' ? 'Enregistrement non confirmé. ' : 'Non enregistré. ') + r.message + ' Ta saisie est conservée.', 'erreur',
+    r.code === 'reseau' ? ['Réessaie avec Enregistrer : aucun doublon ne sera créé.'] : r.details);
+}
+
+/* ---------- Historique ---------- */
+function afficherHistorique() {
+  const zone = $('historique');
+  const ouvertes = new Set([...zone.querySelectorAll('details[open]')].map(d => d.dataset.id));
+  zone.replaceChildren();
+  if (!donnees) return;
+  zone.append(el('p', { classe: 'discret' }, nb(donnees.mesures.length) + ' mesures. Touche une ligne pour le détail.'));
+  let annee = '';
+  for (const m of [...donnees.mesures].reverse()) {
+    if (m.date.slice(0, 4) !== annee) { annee = m.date.slice(0, 4); zone.append(el('h2', { classe: 'annee' }, annee)); }
+    const apercu = [m.poids_kg !== null ? nb(m.poids_kg, 1) + ' kg' : null, m.tour_taille_cm !== null ? 'taille ' + nb(m.tour_taille_cm, 1) + ' cm' : null].filter(Boolean).join(' · ') || 'détail';
+    const d = el('details', { classe: 'mesure', 'data-id': m.id, open: ouvertes.has(m.id) }, el('summary', {}, el('span', {}, dateFr(m.date)), el('strong', {}, apercu)));
+    const corps = el('div', { classe: 'corps' });
+    for (const [cle, nom, unite] of CHAMPS) if (m[cle] !== null) corps.append(el('div', { classe: 'ligne' }, el('span', {}, nom), el('span', {}, nb(m[cle]) + ' ' + unite)));
+    if (m.commentaire) corps.append(el('div', { classe: 'ligne' }, el('span', {}, 'Commentaire'), el('span', {}, m.commentaire)));
+    corps.append(el('div', { classe: 'boutons' }, el('button', { classe: 'secondaire', clic: () => demanderCorrection(m) }, 'Corriger'),
+      el('button', { classe: 'secondaire rouge', clic: e => supprimer(m, e.currentTarget) }, 'Supprimer')));
+    d.append(corps); zone.append(d);
+  }
+}
+async function demanderCorrection(m) {
+  if (enCours) return;
+  if (lireFormulaire().problemes.every(p => p.champ !== 'poids_kg' || p.message !== 'Saisis au moins une mesure.') && edition?.id !== m.id
+    && !await confirmer('Saisie en cours', ['Elle n\'est pas enregistrée et sera remplacée.'], 'Remplacer')) return;
+  corriger(m);
+}
+async function supprimer(m, bouton) {
+  if (enCours) return;
+  if (!await confirmer('Supprimer cette mesure ?', ['Mesure du ' + dateFr(m.date) + (m.poids_kg !== null ? ', ' + nb(m.poids_kg, 1) + ' kg' : ''), 'Elle disparaîtra de l\'application. La ligne reste dans le Sheet, marquée comme supprimée.'], 'Supprimer')) return;
+  enCours = true; bouton.disabled = true; bouton.textContent = 'Suppression…';
+  const r = await appeler({ action: 'supprimer', id: m.id, version: m.version, confirme: true });
+  enCours = false; bouton.disabled = false; bouton.textContent = 'Supprimer';
+  scrollTo(0, 0);
+  if (r.ok) {
+    if (edition?.id === m.id) { viderFormulaire(); ecrireCle(CLES.brouillon, null); }
+    if (donnees) { donnees.mesures = donnees.mesures.filter(x => x.id !== m.id); retenir(); afficher(); }
+    message('✓ Mesure du ' + dateFr(m.date) + ' supprimée.', 'succes');
+  } else if (r.code === 'acces') { deconnecter(false); message(r.message, 'erreur'); }
+  else {
+    if (r.code === 'conflit') await actualiser();
+    message((r.code === 'reseau' ? 'Suppression non confirmée. ' : 'Non supprimée. ') + r.message, 'erreur', r.code === 'reseau' ? ['Tu peux réessayer sans risque.'] : r.details);
+  }
+}
+
+/* ---------- Démarrage ---------- */
+$('connexion').addEventListener('submit', async e => {
+  e.preventDefault();
+  const url = $('url').value.trim(), bouton = e.target.querySelector('button');
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) return message('URL attendue : https://script.google.com/macros/s/…/exec', 'erreur');
+  acces = { url, phrase: $('phrase').value, memoriser: $('memoriser').checked };
+  bouton.disabled = true; bouton.textContent = 'Connexion…';
+  const ok = await actualiser();
+  bouton.disabled = false; bouton.textContent = 'Se connecter';
+  if (!ok) { acces = null; return; }
+  if (acces.memoriser) ecrireCle(CLES.acces, acces);
+  $('phrase').value = '';
+  ouvrir();
 });
+$('deconnecter').addEventListener('click', async () => {
+  if (enCours) return;
+  if (await confirmer('Se déconnecter ?', ['L\'URL, la phrase et les données gardées sur cet appareil seront effacées.', 'Tes mesures restent dans le Sheet.'], 'Déconnexion')) { deconnecter(); message(''); }
+});
+$('navigation').addEventListener('click', e => { const p = e.target.dataset.page; if (p) { message(''); aller(p); } });
+$('formulaire').addEventListener('submit', enregistrer);
+$('formulaire').addEventListener('input', sauverBrouillon);
+$('formulaire').addEventListener('keydown', e => {   // Entrée passe au champ suivant
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+  e.preventDefault();
+  const c = [...$('formulaire').querySelectorAll('input, textarea, #enregistrer')]; c[c.indexOf(e.target) + 1].focus();
+});
+$('annuler').addEventListener('click', () => { if (enCours) return; viderFormulaire(); ecrireCle(CLES.brouillon, null); indices(); message(''); aller('historique'); });
+let largeur = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== largeur) { largeur = innerWidth; dessinerGraphiques(); } });
+// Retour dans l'application : date du jour et données à jour.
+let vuLe = Date.now(), jourAffiche = aujourdhui();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { vuLe = Date.now(); return; }
+  if (!acces || enCours) return;
+  if (jourAffiche !== aujourdhui()) { if (!edition && $('date').value === jourAffiche && !idNouvelle) $('date').value = aujourdhui(); jourAffiche = aujourdhui(); if (donnees) afficher(); }
+  if (Date.now() - vuLe > 300000) actualiser();
+});
+
+construireFormulaire();
+acces = lireCle(CLES.acces);
+if (acces?.url && acces?.phrase) { donnees = lireCle(CLES.copie); ouvrir(); actualiser(); }
+else { acces = null; viderFormulaire(); $('connexion').hidden = false; }
 </script>
 </body>
 </html>
