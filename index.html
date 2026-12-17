@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Test de connexion</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 480px; font: 16px/1.45 -apple-system, system-ui, sans-serif;
+    padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+      calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  label { display: block; margin: 18px 0 6px; font-weight: 600; }
+  input, button { width: 100%; min-height: 48px; font: inherit; border-radius: 10px; padding: 10px 12px; }
+  input { border: 1px solid #8a94a3; }
+  button { margin-top: 20px; border: 0; background: #1f3a5f; color: #fff; font-weight: 600; }
+  button:disabled { opacity: .55; }
+  ul { list-style: none; padding: 0; margin: 20px 0 0; }
+  li { padding: 10px 0; border-top: 1px solid #8a94a355; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Test de connexion</h1>
+<p>Page provisoire. Elle n'affiche aucune mesure et n'enregistre rien sur l'appareil.</p>
+<form id="formulaire">
+  <label for="url">URL du script (se termine par /exec)</label>
+  <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+  <label for="phrase">Phrase de passe</label>
+  <input id="phrase" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+  <button id="bouton">Tester</button>
+</form>
+<ul id="resultats" aria-live="polite"></ul>
+<script>
+const $ = id => document.getElementById(id);
+
+async function appeler(url, requete) {
+  const controle = new AbortController();
+  const minuterie = setTimeout(() => controle.abort(), 30000);
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(requete), credentials: 'omit', cache: 'no-store', signal: controle.signal });
+    return JSON.parse(await r.text());
+  } finally { clearTimeout(minuterie); }
+}
+
+function afficher(reussi, texte) {
+  const li = document.createElement('li');
+  li.textContent = (reussi ? '✅ ' : '❌ ') + texte;
+  $('resultats').append(li);
+}
+
+$('formulaire').addEventListener('submit', async e => {
+  e.preventDefault();
+  const url = $('url').value.trim();
+  $('resultats').replaceChildren();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) {
+    return afficher(false, 'URL attendue : https://script.google.com/macros/s/…/exec');
+  }
+  $('bouton').disabled = true;
+  $('bouton').textContent = 'Test en cours…';
+  try {
+    const debut = performance.now();
+    const lecture = await appeler(url, { phrase: $('phrase').value, action: 'lire' });
+    const duree = ((performance.now() - debut) / 1000).toFixed(1).replace('.', ',');
+    if (!lecture.ok) afficher(false, lecture.message);
+    else {
+      afficher(true, 'Lecture réussie en ' + duree + ' s : ' + lecture.mesures.length + ' mesures');
+      afficher(lecture.anomalies.length === 0, 'Lignes anormales : ' + lecture.anomalies.length);
+      const refus = await appeler(url, { phrase: 'mauvaise phrase', action: 'lire' });
+      afficher(refus.code === 'acces' && !refus.mesures, 'Mauvaise phrase refusée, aucune mesure transmise');
+    }
+  } catch (x) {
+    afficher(false, 'Réponse absente ou illisible. Vérifie le réseau, l\'URL et le réglage « Tout le monde » du déploiement.');
+  } finally {
+    $('bouton').disabled = false;
+    $('bouton').textContent = 'Tester';
+  }
+});
+</script>
+</body>
+</html>
