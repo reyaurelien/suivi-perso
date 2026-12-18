@@ -161,6 +161,7 @@ const INTERRUPTION = 60;      // jours : au-delà, la courbe est coupée
 const ETENDUE_MIN = 14;       // jours couverts au minimum pour annoncer une tendance
 const SEUIL_STABLE = 0.1;     // par semaine
 const VARIATION_RAPIDE = 1;   // kg par semaine
+const VERSION_SCRIPT_ATTENDUE = '3.1';
 const CLES = { acces: 'sante.acces', copie: 'sante.copie', brouillon: 'sante.brouillon' };
 
 const $ = id => document.getElementById(id);
@@ -242,18 +243,25 @@ async function actualiser() {
     else message(donnees ? 'Mise à jour impossible : données de la dernière connexion.' : r.message, 'erreur', donnees ? [r.message] : r.details, ['Réessayer', actualiser]);
     return false;
   }
-  donnees = { mesures: r.mesures, parametres: r.parametres, anomalies: r.anomalies };
+  donnees = { mesures: normaliser(r.mesures), parametres: r.parametres, anomalies: r.anomalies, version_script: r.version_script };
   retenir();
   const anciens = r.mesures.filter(m => /(^|[^a-zà-ÿ])(hanches|flancs)\s*=/i.test(m.commentaire || ''));
-  if (anciens.length && !r.anomalies.length) message('Tour de flancs : ' + anciens.length + ' commentaire(s) contiennent « hanches= » ou « flancs= ». Rien n\'a été déplacé : reporte la valeur à la main dans le champ, puis retire-la du commentaire.', 'erreur', anciens.map(m => dateFr(m.date)));
+  if (r.version_script !== VERSION_SCRIPT_ATTENDUE) message('Le script déployé est en version ' + (r.version_script || '?') + ', cette page attend la ' + VERSION_SCRIPT_ATTENDUE + '. Le tour de flancs ne peut pas être enregistré.', 'erreur', ['Apps Script : Déployer > Gérer les déploiements > crayon > Version : Nouvelle version > Déployer.']);
+  else if (anciens.length && !r.anomalies.length) message('Tour de flancs : ' + anciens.length + ' commentaire(s) contiennent « hanches= » ou « flancs= ». Rien n\'a été déplacé : reporte la valeur à la main dans le champ, puis retire-la du commentaire.', 'erreur', anciens.map(m => dateFr(m.date)));
   else if (r.anomalies.length) message('Des lignes du Sheet sont illisibles.', 'erreur', r.anomalies.map(a => 'Ligne ' + a.ligne + ' : ' + a.colonnes.join(', ')));
-  else if (!anciens.length && !$('etat').querySelector('.succes')) message('');
+  else if (r.version_script === VERSION_SCRIPT_ATTENDUE && !anciens.length && !$('etat').querySelector('.succes')) message('');
   afficher();
   return true;
+}
+/** Un champ absent (ancienne version du script ou copie gardée) devient une case vide. */
+function normaliser(mesures) {
+  for (const m of mesures) for (const [cle] of CHAMPS) if (m[cle] === undefined) m[cle] = null;
+  return mesures;
 }
 function retenir() { if (acces.memoriser) ecrireCle(CLES.copie, donnees); }
 function integrer(m) {
   if (!donnees) return;
+  normaliser([m]);
   donnees.mesures = donnees.mesures.filter(x => x.id !== m.id).concat(m).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   retenir(); afficher();
 }
@@ -678,7 +686,7 @@ document.addEventListener('visibilitychange', () => {
 
 construireFormulaire();
 acces = lireCle(CLES.acces);
-if (acces?.url && acces?.phrase) { donnees = lireCle(CLES.copie); ouvrir(); actualiser(); }
+if (acces?.url && acces?.phrase) { donnees = lireCle(CLES.copie); if (donnees?.mesures) normaliser(donnees.mesures); else donnees = null; ouvrir(); actualiser(); }
 else { acces = null; viderFormulaire(); $('connexion').hidden = false; }
 </script>
 </body>
