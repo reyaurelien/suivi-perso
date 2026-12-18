@@ -36,6 +36,9 @@ button, input, textarea { font: inherit; color: inherit; }
 button { min-height: 44px; cursor: pointer; border: 0; background: none; border-radius: 10px; padding: 8px 14px; }
 :focus-visible { outline: 3px solid var(--serie); outline-offset: 2px; }
 h1, h2, h3, p { margin: 0; }
+.icone { width: 44px; height: 44px; min-height: 44px; padding: 10px; color: var(--encre2); flex: none; }
+.icone svg { width: 24px; height: 24px; display: block; }
+#reglages .boutons { margin-top: 16px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 1040px; margin: auto;
   padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 4px calc(16px + env(safe-area-inset-left)); }
 h1 { font-size: 22px; }
@@ -110,7 +113,12 @@ dialog ul { padding-left: 20px; }
 </style>
 </head>
 <body>
-<header><h1>Suivi santé</h1><button id="deconnecter" class="lien" hidden>Déconnexion</button></header>
+<header><h1>Suivi santé</h1>
+  <button id="reglages-bouton" class="icone" data-a="settings" aria-label="Réglages" title="Réglages">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>
+    </svg>
+  </button></header>
 <nav id="navigation" aria-label="Pages" hidden>
   <button data-page="accueil">Accueil</button><button data-page="saisie">Saisir</button><button data-page="historique">Historique</button>
 </nav>
@@ -141,8 +149,13 @@ dialog ul { padding-left: 20px; }
   </section>
 
   <section id="historique" hidden></section>
-  <details id="diagnostic" class="carte" style="margin-top:20px"><summary id="versions"></summary><div id="diagnostic-corps"></div></details>
 </main>
+<dialog id="reglages" aria-labelledby="reglages-titre">
+  <h2 id="reglages-titre">Réglages</h2>
+  <details id="diagnostic" style="margin-top:8px"><summary>Diagnostic</summary><div id="diagnostic-corps"></div></details>
+  <div class="boutons"><button id="deconnecter" class="secondaire rouge" hidden>Déconnexion</button><button id="reglages-fermer" class="principal">Fermer</button></div>
+  <p id="versions" class="discret" style="margin-top:16px;font-size:14px"></p>
+</dialog>
 <dialog id="dialogue" aria-labelledby="dialogue-titre">
   <h2 id="dialogue-titre"></h2><div id="dialogue-corps" style="margin-top:8px"></div>
   <div class="boutons"><button class="secondaire" data-reponse="non">Annuler</button><button class="principal" data-reponse="oui"></button></div>
@@ -162,9 +175,11 @@ const INTERRUPTION = 60;      // jours : au-delà, la courbe est coupée
 const ETENDUE_MIN = 14;       // jours couverts au minimum pour annoncer une tendance
 const SEUIL_STABLE = 0.1;     // par semaine
 const VARIATION_RAPIDE = 1;   // kg par semaine
-const VERSION_PAGE = '3.1.2';
-const VERSION_SCRIPT_ATTENDUE = '3.1';   // 3.1, 3.1.1… acceptées
-const scriptCompatible = v => typeof v === 'string' && (v === VERSION_SCRIPT_ATTENDUE || v.startsWith(VERSION_SCRIPT_ATTENDUE + '.'));
+const APP_VERSION = '2.3';        // MAJEUR.MINEUR
+const APP_DATE = '2026-12-18';    // date de mise en ligne, aaaa-mm-jj
+const API_MIN = 2;                // script minimal : 2 = tour de flancs
+/** Version du script : champ api, ou ancien numéro texte des scripts d'avant la convention. */
+const apiDe = r => typeof r.api === 'number' ? r.api : ({ '3.0': 1, '3.1': 2, '3.1.1': 3 }[r.version_script] ?? null);
 // Paramètres contrôlés par le diagnostic : [clé, obligatoire, type]
 const PARAMETRES_ATTENDUS = [['taille_cm', 1], ['ratio_taille_max', 1], ['tour_cou_max_cm', 1], ['alerte_pesee_jours', 1],
   ['fenetre_tendance_jours', 1], ['fenetre_tendance_large_jours', 1], ['pesees_min_tendance', 1], ['mensurations_depuis', 1, 'string'],
@@ -247,20 +262,21 @@ async function actualiser() {
   if (!donnees) message('Chargement des mesures…');
   const r = await appeler({ action: 'lire' });
   if (acces !== demande) return false;           // déconnexion entre-temps
-  diag.lecture = { heure: new Date(), ok: r.ok, message: r.message, details: (r.details || []).map(d => typeof d === 'string' ? d : d.message), version: r.version_script, nb: r.ok ? r.mesures.length : null, anomalies: r.ok ? r.anomalies.length : null };
+  diag.lecture = { heure: new Date(), ok: r.ok, message: r.message, details: (r.details || []).map(d => typeof d === 'string' ? d : d.message), version: apiDe(r), nb: r.ok ? r.mesures.length : null, anomalies: r.ok ? r.anomalies.length : null };
   afficherDiagnostic();
   if (!r.ok) {
     if (r.code === 'acces') { deconnecter(false); message(r.message, 'erreur'); }
     else message(donnees ? 'Mise à jour impossible : données de la dernière connexion.' : r.message, 'erreur', (donnees ? [r.message] : []).concat(diag.lecture.details), ['Réessayer', actualiser]);
     return false;
   }
-  donnees = { mesures: normaliser(r.mesures), parametres: r.parametres, anomalies: r.anomalies, version_script: r.version_script };
+  donnees = { mesures: normaliser(r.mesures), parametres: r.parametres, anomalies: r.anomalies };
   retenir();
   const anciens = r.mesures.filter(m => /(^|[^a-zà-ÿ])(hanches|flancs)\s*=/i.test(m.commentaire || ''));
-  if (!scriptCompatible(r.version_script)) message('Le script déployé est en version ' + (r.version_script || '?') + ', cette page attend la ' + VERSION_SCRIPT_ATTENDUE + ' ou suivante. Le tour de flancs ne peut pas être enregistré.', 'erreur', ['Apps Script : Déployer > Gérer les déploiements > crayon > Version : Nouvelle version > Déployer.']);
+  const api = apiDe(r);
+  if (api === null || api < API_MIN) message('Script à mettre à jour (version ' + (api ?? '?') + ', ' + API_MIN + ' requise).', 'erreur', ['Apps Script : Déployer > Gérer les déploiements > crayon > Version : Nouvelle version > Déployer.']);
   else if (anciens.length && !r.anomalies.length) message('Tour de flancs : ' + anciens.length + ' commentaire(s) contiennent « hanches= » ou « flancs= ». Rien n\'a été déplacé : reporte la valeur à la main dans le champ, puis retire-la du commentaire.', 'erreur', anciens.map(m => dateFr(m.date)));
   else if (r.anomalies.length) message('Des lignes du Sheet sont illisibles.', 'erreur', r.anomalies.map(a => 'Ligne ' + a.ligne + ' : ' + a.colonnes.join(', ')));
-  else if (scriptCompatible(r.version_script) && !anciens.length && !$('etat').querySelector('.succes')) message('');
+  else if (api !== null && api >= API_MIN && !anciens.length && !$('etat').querySelector('.succes')) message('');
   afficher();
   return true;
 }
@@ -303,8 +319,8 @@ function afficher() { afficherResume(); dessinerGraphiques(); afficherHistorique
 /* ---------- Versions et diagnostic (aucune mesure affichée) ---------- */
 function afficherDiagnostic() {
   const l = diag.lecture;
-  $('versions').textContent = 'Page ' + VERSION_PAGE + ' · script ' + (l?.version || (acces ? '…' : '—'));
-  const lignes = [['Page', VERSION_PAGE], ['Script déployé', l?.version ? l.version + (scriptCompatible(l.version) ? ' ✓' : ' ✗ attendu ' + VERSION_SCRIPT_ATTENDUE) : 'inconnu']];
+  $('versions').textContent = 'Version ' + APP_VERSION + ' · ' + dateFr(APP_DATE) + (l?.version != null ? ' · script ' + l.version : '');
+  const lignes = [['Script déployé', l?.version != null ? l.version + (l.version >= API_MIN ? ' ✓' : ' ✗ ' + API_MIN + ' requise') : 'inconnu']];
   if (l) lignes.push(['Dernière lecture', l.heure.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + (l.ok ? ' ✓' : ' ✗ ' + l.message)],
     ...l.details.map(d => ['', d]));
   if (l?.ok) lignes.push(['Mesures lues', nb(l.nb)], ['Lignes illisibles', nb(l.anomalies)]);
@@ -690,8 +706,11 @@ $('connexion').addEventListener('submit', async e => {
   $('phrase').value = '';
   ouvrir();
 });
+$('reglages-bouton').addEventListener('click', () => { afficherDiagnostic(); $('reglages').showModal(); });
+$('reglages-fermer').addEventListener('click', () => $('reglages').close());
 $('deconnecter').addEventListener('click', async () => {
   if (enCours) return;
+  $('reglages').close();
   if (await confirmer('Se déconnecter ?', ['L\'URL, la phrase et les données gardées sur cet appareil seront effacées.', 'Tes mesures restent dans le Sheet.'], 'Déconnexion')) { deconnecter(); message(''); }
 });
 $('navigation').addEventListener('click', e => { const p = e.target.dataset.page; if (p) { message(''); aller(p); } });
