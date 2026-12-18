@@ -153,7 +153,9 @@ dialog ul { padding-left: 20px; }
 const BALANCE = [
   ['poids_kg', 'Poids', 'kg'], ['masse_grasse_pct', 'Masse grasse', '%'], ['masse_hydrique_pct', 'Masse hydrique', '%'],
   ['masse_musculaire_pct', 'Masse musculaire', '%'], ['masse_osseuse_pct', 'Masse osseuse', '%'], ['calories_kcal', 'Calories', 'kcal']];
-const CORPS = [['tour_taille_cm', 'Tour de taille', 'cm', 'au nombril'], ['tour_cou_cm', 'Tour de cou', 'cm'], ['tour_poitrine_cm', 'Tour de poitrine', 'cm']];
+const CORPS = [['tour_taille_cm', 'Tour de taille', 'cm', 'au nombril'],
+  ['tour_flancs_cm', "Tour de flancs (poignées d'amour)", 'cm', '', "Debout, pieds joints, ventre relâché, en fin d'expiration. Ruban horizontal juste au-dessus des os du bassin, au plus large des flancs. Toujours au même endroit."],
+  ['tour_cou_cm', 'Tour de cou', 'cm'], ['tour_poitrine_cm', 'Tour de poitrine', 'cm']];
 const CHAMPS = BALANCE.concat(CORPS);
 const INTERRUPTION = 60;      // jours : au-delà, la courbe est coupée
 const ETENDUE_MIN = 14;       // jours couverts au minimum pour annoncer une tendance
@@ -242,8 +244,10 @@ async function actualiser() {
   }
   donnees = { mesures: r.mesures, parametres: r.parametres, anomalies: r.anomalies };
   retenir();
-  if (r.anomalies.length) message('Des lignes du Sheet sont illisibles.', 'erreur', r.anomalies.map(a => 'Ligne ' + a.ligne + ' : ' + a.colonnes.join(', ')));
-  else if (!$('etat').querySelector('.succes')) message('');
+  const anciens = r.mesures.filter(m => /(^|[^a-zà-ÿ])(hanches|flancs)\s*=/i.test(m.commentaire || ''));
+  if (anciens.length && !r.anomalies.length) message('Tour de flancs : ' + anciens.length + ' commentaire(s) contiennent « hanches= » ou « flancs= ». Rien n\'a été déplacé : reporte la valeur à la main dans le champ, puis retire-la du commentaire.', 'erreur', anciens.map(m => dateFr(m.date)));
+  else if (r.anomalies.length) message('Des lignes du Sheet sont illisibles.', 'erreur', r.anomalies.map(a => 'Ligne ' + a.ligne + ' : ' + a.colonnes.join(', ')));
+  else if (!anciens.length && !$('etat').querySelector('.succes')) message('');
   afficher();
   return true;
 }
@@ -301,13 +305,32 @@ function ligne(nom, sous, valeur, detail, classe = '') {
   return el('div', { classe: 'ligne' }, el('div', {}, nom, sous ? el('div', { classe: 'discret' }, sous) : null),
     el('div', {}, el('strong', { classe }, valeur), detail ? el('div', { classe: 'discret' }, detail) : null));
 }
-function repere(nom, mesure, champ, seuil, unite, ancien) {
-  if (seuil === null) return null;
-  const sous = 'repère : moins de ' + nb(seuil) + ' ' + unite;
-  if (!mesure) return ligne(nom, sous, 'À mesurer', ancien ? 'anciennes valeurs non utilisées' : null, 'attention');
-  const ecart = Math.round((mesure[champ] - seuil) * 100) / 100;
-  return ligne(nom, sous, nb(mesure[champ], 1) + ' ' + unite,
-    (ecart < 0 ? '✓ ' + nb(-ecart) + ' en dessous' : ecart === 0 ? '▲ au niveau du repère' : '▲ ' + nb(ecart) + ' au-dessus') + (champ === 'poids_kg' ? '' : ' · ' + dateFr(mesure.date)), ecart < 0 ? 'bon' : 'attention');
+const arrondi = v => Math.round(v * 100) / 100;
+/** r : { sous, statut(valeur) -> [texte, classe] }. Sans mesure : « À mesurer ». */
+function repere(nom, mesure, champ, unite, r, ancien, facultatif) {
+  if (!mesure) return ligne(nom, r.sous, facultatif ? 'Pas encore mesuré' : 'À mesurer', ancien ? 'anciennes valeurs non utilisées' : null, facultatif ? '' : 'attention');
+  const [texte, classe] = r.statut(mesure[champ]);
+  return ligne(nom, r.sous, nb(mesure[champ], 1) + ' ' + unite, [texte, champ === 'poids_kg' ? '' : dateFr(mesure.date)].filter(Boolean).join(' · '), classe);
+}
+function sousLimite(max, unite) {   // repère « rester en dessous »
+  return { sous: 'repère : moins de ' + nb(max) + ' ' + unite, statut: v => { const e = arrondi(v - max);
+    return e < 0 ? ['✓ ' + nb(-e) + ' en dessous', 'bon'] : [e === 0 ? '▲ au niveau du repère' : '▲ ' + nb(e) + ' au-dessus', 'attention']; } };
+}
+function repereTaille(cible, alerte) {
+  if (cible === null && alerte === null) return null;
+  if (cible === null) return sousLimite(alerte, 'cm');
+  return { sous: 'cible ' + nb(cible) + ' cm' + (alerte !== null ? ' · alerte ' + nb(alerte) + ' cm' : ''), statut: v => {
+    if (alerte !== null && v >= alerte) return ['▲ ' + nb(arrondi(v - alerte)) + ' au-dessus de l\'alerte', 'rouge'];
+    return v <= cible ? ['✓ cible atteinte', 'bon'] : ['▲ ' + nb(arrondi(v - cible)) + ' au-dessus de la cible', 'attention']; } };
+}
+function reperePoids() {
+  const bas = param('poids_indicatif_bas_kg'), haut = param('poids_indicatif_haut_kg');
+  if (bas === null || haut === null) { const r = param('poids_repere_kg'); return r === null ? null : sousLimite(r, 'kg'); }
+  return { sous: 'repère indicatif : ' + nb(bas) + ' à ' + nb(haut) + ' kg, conséquence des cibles', statut: v =>
+    v > haut ? [nb(arrondi(v - haut)) + ' au-dessus', ''] : v < bas ? [nb(arrondi(bas - v)) + ' en dessous', ''] : ['✓ dans la fourchette', 'bon'] };
+}
+function repereFlancs(cible) {
+  return cible === null ? { sous: 'pas encore de cible', statut: () => ['', ''] } : sousLimite(cible, 'cm');
 }
 function afficherResume() {
   const zone = $('resume');
@@ -318,8 +341,10 @@ function afficherResume() {
   const depuis = jour(aujourdhui()) - jour(derniere.date), limite = param('alerte_pesee_jours') ?? 21;
   const taille = param('taille_cm'), ratio = param('ratio_taille_max');
   const debut = param('mensurations_depuis', 'string') || '';
-  const tours = avec('tour_taille_cm'), cous = avec('tour_cou_cm');
-  const toursValides = tours.filter(m => m.date >= debut), cousValides = cous.filter(m => m.date >= debut);
+  const tours = avec('tour_taille_cm'), cous = avec('tour_cou_cm'), flancs = avec('tour_flancs_cm');
+  const toursValides = tours.filter(m => m.date >= debut), cousValides = cous.filter(m => m.date >= debut), flancsValides = flancs.filter(m => m.date >= debut);
+  const maigres = pesees.filter(m => m.masse_grasse_pct !== null).map(m => ({ date: m.date, masse_maigre_kg: m.poids_kg * (1 - m.masse_grasse_pct / 100) }));
+  const repereSur = (r, nom, mesure, champ, unite, ancien, facultatif) => r ? repere(nom, mesure, champ, unite, r, ancien, facultatif) : null;
 
   zone.append(el('div', { classe: 'carte' },
     el('p', { classe: 'discret' }, 'Dernière pesée · ' + dateFr(derniere.date) + ', ' + il(depuis)),
@@ -329,23 +354,30 @@ function afficherResume() {
     el('button', { classe: 'principal', style: 'margin-top:14px', clic: () => aller('saisie') }, 'Saisir une mesure')));
 
   zone.append(el('div', { classe: 'carte' }, el('h2', { style: 'margin-bottom:8px' }, 'Repères'),
-    repere('Tour de taille', toursValides.at(-1), 'tour_taille_cm', taille && ratio ? taille * ratio : null, 'cm', tours.length),
-    repere('Poids', derniere, 'poids_kg', param('poids_repere_kg'), 'kg'),
-    repere('Tour de cou', cousValides.at(-1), 'tour_cou_cm', param('tour_cou_max_cm'), 'cm', cous.length)));
+    repereSur(repereTaille(param('tour_taille_cible_cm'), taille && ratio ? taille * ratio : null), 'Tour de taille', toursValides.at(-1), 'tour_taille_cm', 'cm', tours.length),
+    repereSur(repereFlancs(param('tour_flancs_cible_cm')), 'Tour de flancs', flancsValides.at(-1), 'tour_flancs_cm', 'cm', flancs.length, true),
+    repereSur(reperePoids(), 'Poids', derniere, 'poids_kg', 'kg'),
+    repereSur(param('tour_cou_max_cm') === null ? null : sousLimite(param('tour_cou_max_cm'), 'cm'), 'Tour de cou', cousValides.at(-1), 'tour_cou_cm', 'cm', cous.length)));
 
   const carte = el('div', { classe: 'carte' }, el('h2', { style: 'margin-bottom:8px' }, 'Tendances'));
-  for (const [nom, t, unite] of [['Poids', tendance(pesees, 'poids_kg'), 'kg'], ['Tour de taille', tendance(toursValides, 'tour_taille_cm'), 'cm']]) {
-    if (t.pente === null) carte.append(ligne(nom, t.n + (t.n > 1 ? ' mesures' : ' mesure') + ' sur ' + t.jours + ' jours', 'Pas encore', t.n < t.mini ? 'il en faut ' + t.mini : 'il faut ' + ETENDUE_MIN + ' jours d\'écart'));
-    else carte.append(ligne(nom, t.n + ' mesures sur ' + t.jours + ' jours',
+  const mini = param('masse_maigre_min_kg'), mm = maigres.at(-1);
+  const sousMaigre = mm ? 'calcul : ' + nb(mm.masse_maigre_kg, 1) + ' kg le ' + dateFr(mm.date) + (mini !== null ? ', ' + signe(mm.masse_maigre_kg - mini) + ' kg par rapport au minimum de ' + nb(mini) + ' kg' : '') : null;
+  for (const [nom, t, unite, sous] of [['Poids', tendance(pesees, 'poids_kg'), 'kg'], ['Tour de taille', tendance(toursValides, 'tour_taille_cm'), 'cm'],
+    ...(flancs.length ? [['Tour de flancs', tendance(flancsValides, 'tour_flancs_cm'), 'cm']] : []),
+    ...(mm ? [['Masse maigre', tendance(maigres, 'masse_maigre_kg'), 'kg', sousMaigre]] : [])]) {
+    const titre = nom;
+    if (t.pente === null) carte.append(ligne(titre, t.n + (t.n > 1 ? ' mesures' : ' mesure') + ' sur ' + t.jours + ' jours', 'Pas encore', t.n < t.mini ? 'il en faut ' + t.mini : 'il faut ' + ETENDUE_MIN + ' jours d\'écart'));
+    else carte.append(ligne(titre, t.n + ' mesures sur ' + t.jours + ' jours',
       (Math.abs(t.pente) < SEUIL_STABLE ? '→ stable' : t.pente < 0 ? '↘ en baisse' : '↗ en hausse'), signe(t.pente, 2) + ' ' + unite + ' par semaine'));
+    if (sous) carte.append(el('p', { classe: 'discret', style: 'margin:-4px 0 8px' }, sous));
     if (nom === 'Poids' && t.pente !== null && Math.abs(t.pente) > VARIATION_RAPIDE)
       carte.append(el('p', { classe: 'attention' }, 'Variation rapide. Si elle est involontaire ou inexpliquée, parles-en à un médecin.'));
   }
   if (derniere.masse_grasse_pct !== null) carte.append(ligne('Masse grasse', 'estimation de la balance',
-    nb(derniere.poids_kg * derniere.masse_grasse_pct / 100, 1) + ' kg', nb(derniere.masse_grasse_pct, 1) + ' % · suit surtout le poids'));
+    nb(derniere.poids_kg * derniere.masse_grasse_pct / 100, 1) + ' kg', nb(derniere.masse_grasse_pct, 1) + ' %' + (param('masse_grasse_cible_pct') !== null ? ' (cible ' + nb(param('masse_grasse_cible_pct')) + ' %, en tendance)' : '') + ' · suit surtout le poids'));
   carte.append(el('details', {}, el('summary', {}, 'Comment c\'est calculé'), el('p', { classe: 'discret' },
     'Tendance : pente de la droite de régression, par semaine, avec au moins ' + (param('pesees_min_tendance') ?? 4) + ' mesures réparties sur ' + ETENDUE_MIN +
-    ' jours. Stable : moins de ' + nb(SEUIL_STABLE) + ' par semaine. Masse grasse en kg = poids × % de masse grasse ÷ 100.')));
+    ' jours. Stable : moins de ' + nb(SEUIL_STABLE) + ' par semaine. Masse grasse en kg = poids × % de masse grasse ÷ 100. Masse maigre en kg = poids × (1 − % de masse grasse ÷ 100) : un calcul fait sur l\'estimation de la balance, qui suit surtout le poids.')));
   zone.append(carte);
 }
 
@@ -364,16 +396,24 @@ function dessinerGraphiques() {
   const taille = param('taille_cm'), ratio = param('ratio_taille_max');
   const points = (champ, f = m => m[champ]) => avec(champ).map(m => ({ j: jour(m.date), v: f(m), date: m.date }));
   zone.append(
-    graphe('Tour de taille', 'cm', points('tour_taille_cm').map(p => ({ ...p, ancien: p.date < mens })), taille && ratio ? taille * ratio : null, debut, fin, 'Points gris : mesures antérieures au ' + (mens ? dateFr(mens) : '') + ', non utilisées dans les calculs.'),
-    graphe('Poids', 'kg', points('poids_kg'), param('poids_repere_kg'), debut, fin),
-    graphe('Masse grasse', 'kg', avec('poids_kg').filter(m => m.masse_grasse_pct !== null).map(m => ({ j: jour(m.date), date: m.date, v: m.poids_kg * m.masse_grasse_pct / 100 })), null, debut, fin, 'Estimation de la balance, sensible à l\'hydratation. Une variation isolée ne veut rien dire.'));
+    graphe('Tour de taille', 'cm', points('tour_taille_cm').map(p => ({ ...p, ancien: p.date < mens })),
+      [ligneRepere(param('tour_taille_cible_cm'), 'cible'), ligneRepere(taille && ratio ? taille * ratio : null, 'alerte')], debut, fin, 'Points gris : mesures antérieures au ' + (mens ? dateFr(mens) : '') + ', non utilisées dans les calculs.'),
+    avec('tour_flancs_cm').length ? graphe('Tour de flancs', 'cm', points('tour_flancs_cm').map(p => ({ ...p, ancien: p.date < mens })), [ligneRepere(param('tour_flancs_cible_cm'), 'cible')], debut, fin) : null,
+    graphe('Poids', 'kg', points('poids_kg'), bandePoids(), debut, fin),
+    graphe('Masse grasse', 'kg', avec('poids_kg').filter(m => m.masse_grasse_pct !== null).map(m => ({ j: jour(m.date), date: m.date, v: m.poids_kg * m.masse_grasse_pct / 100 })), [], debut, fin, 'Estimation de la balance, sensible à l\'hydratation. Une variation isolée ne veut rien dire.'));
 }
-function graphe(titre, unite, tous, seuil, debut, fin, note) {
+const ligneRepere = (v, texte) => v === null ? null : { v, texte };
+function bandePoids() {
+  const bas = param('poids_indicatif_bas_kg'), haut = param('poids_indicatif_haut_kg');
+  return bas !== null && haut !== null ? [{ bas, haut, texte: 'repère ' + nb(bas) + '–' + nb(haut) }] : [ligneRepere(param('poids_repere_kg'), 'repère')];
+}
+function graphe(titre, unite, tous, reperes0, debut, fin, note) {
+  const seuils = reperes0.filter(Boolean);
   const pts = tous.filter(p => p.j >= debut && p.j <= fin);
   const carte = el('div', { classe: 'carte' }, el('h2', {}, titre, el('span', { classe: 'discret' }, ' ' + unite)));
   if (!pts.length) { carte.append(el('p', { classe: 'discret', style: 'margin-top:8px' }, 'Aucune mesure sur cette période.')); return carte; }
   const L = Math.max(280, Math.min(660, ($('graphiques').clientWidth || 343) - 34)), H = 200, g = 34, d = 10, h = 14, b = 24;
-  const vals = pts.map(p => p.v).concat(seuil ?? []);
+  const vals = pts.map(p => p.v).concat(...seuils.map(r => 'v' in r ? [r.v] : [r.bas, r.haut]));
   let min = Math.min(...vals), max = Math.max(...vals);
   const pas = [0.5, 1, 2, 5, 10, 20].find(p => (max - min || 1) / p <= 4.5) || 50;
   min = Math.floor((min - pas * .15) / pas) * pas; max = Math.ceil((max + pas * .15) / pas) * pas;
@@ -397,8 +437,13 @@ function graphe(titre, unite, tous, seuil, debut, fin, note) {
   for (const [iso, t] of reperes) { const j = jour(iso); if (j < debut - marge || j > fin) continue; const x = X(j);
     if (x - dernierX < 38 || x > L - 14) continue; dernierX = x;
     s.append(svg('line', { x1: x, x2: x, y1: H - b, y2: H - b + 4, stroke: 'var(--encre2)' }), svg('text', { x: Math.max(x, g), y: H - 6, 'text-anchor': 'middle' }, t)); }
-  if (seuil !== null && seuil !== undefined) s.append(svg('line', { x1: g, x2: L - d, y1: Y(seuil), y2: Y(seuil), stroke: 'var(--encre2)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }),
-    svg('text', { x: L - d, y: Y(seuil) - 5, 'text-anchor': 'end', style: 'paint-order:stroke;stroke:var(--carte);stroke-width:4px' }, 'repère ' + nb(seuil) + ' ' + unite));
+  for (const r of seuils) {
+    const y = 'v' in r ? Y(r.v) : Y(r.haut);
+    if ('v' in r) s.append(svg('line', { x1: g, x2: L - d, y1: y, y2: y, stroke: 'var(--encre2)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
+    else s.append(svg('rect', { x: g, width: L - d - g, y, height: Math.max(2, Y(r.bas) - y), fill: 'var(--serie)', 'fill-opacity': .13 }));
+  }
+  const pointilles = seuils.filter(r => 'v' in r).map(r => r.texte + ' ' + nb(r.v) + ' ' + unite), bandes = seuils.filter(r => !('v' in r));
+  const legende = [pointilles.length ? 'Pointillés : ' + pointilles.join(', ') + '.' : '', ...bandes.map(r => 'Bande bleue : ' + r.texte + ' ' + unite + '.')].filter(Boolean).join(' ');
   let chemin = '';
   pts.forEach((p, i) => { const q = pts[i - 1]; const lie = q && p.j - q.j <= INTERRUPTION && !q.ancien === !p.ancien && !p.ancien; chemin += (lie ? 'L' : 'M') + X(p.j).toFixed(1) + ' ' + Y(p.v).toFixed(1); });
   s.append(svg('path', { d: chemin, fill: 'none', stroke: 'var(--serie)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
@@ -419,6 +464,7 @@ function graphe(titre, unite, tous, seuil, debut, fin, note) {
   boite.addEventListener('pointermove', montrer); boite.addEventListener('pointerdown', montrer);
   boite.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cacher(); });
   carte.append(boite);
+  if (legende) carte.append(el('p', { classe: 'discret' }, legende));
   if (ancres.some((j, i) => i && j - ancres[i - 1] > INTERRUPTION))
     carte.append(el('p', { classe: 'discret' }, 'Zones grisées : plus de ' + INTERRUPTION + ' jours sans mesure.'));
   if (note && (titre !== 'Tour de taille' || pts.some(p => p.ancien))) carte.append(el('p', { classe: 'discret' }, note));
@@ -429,9 +475,11 @@ function graphe(titre, unite, tous, seuil, debut, fin, note) {
 function construireFormulaire() {
   $('champs-balance').append(el('div', { classe: 'champ date' }, el('label', { for: 'date' }, 'Date'), el('input', { id: 'date', type: 'date', min: '2000-01-01', required: true })));
   for (const [zone, liste] of [['champs-balance', BALANCE], ['champs-corps', CORPS]])
-    for (const [cle, nom, unite, aide] of liste) $(zone).append(el('div', { classe: 'champ' },
+    for (const [cle, nom, unite, aide, methode] of liste) $(zone).append(el('div', { classe: 'champ' },
       el('label', { for: cle }, nom + ' (' + unite + ')', el('span', { classe: 'discret', id: 'indice-' + cle }, aide || '')),
-      el('input', { id: cle, type: 'text', inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'next', maxlength: 8, 'aria-describedby': 'indice-' + cle })));
+      el('input', { id: cle, type: 'text', inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'next', maxlength: 8,
+        'aria-describedby': 'indice-' + cle + (methode ? ' methode-' + cle : '') }),
+      methode ? el('p', { classe: 'discret', id: 'methode-' + cle, style: 'grid-column:1/-1' }, 'Méthode : ' + methode) : null));
 }
 function indices() {
   for (const [cle, , , aide] of CHAMPS) {
