@@ -152,7 +152,14 @@ dialog ul { padding-left: 20px; }
 </main>
 <dialog id="reglages" aria-labelledby="reglages-titre">
   <h2 id="reglages-titre">Réglages</h2>
-  <details id="diagnostic" style="margin-top:8px"><summary>Diagnostic</summary><div id="diagnostic-corps"></div></details>
+  <form id="objectifs" novalidate hidden style="margin-top:12px">
+    <h3 style="font-size:16px">Objectifs</h3>
+    <p class="discret">Case vide : pas de cible (si le réglage le permet).</p>
+    <div id="objectifs-champs"></div>
+    <div id="objectifs-etat" aria-live="polite"></div>
+    <button id="objectifs-enregistrer" class="principal" style="margin-top:8px">Enregistrer les objectifs</button>
+  </form>
+  <details id="diagnostic" style="margin-top:12px"><summary>Diagnostic</summary><div id="diagnostic-corps"></div></details>
   <div class="boutons"><button id="deconnecter" class="secondaire rouge" hidden>Déconnexion</button><button id="reglages-fermer" class="principal">Fermer</button></div>
   <p id="versions" class="discret" style="margin-top:16px;font-size:14px"></p>
 </dialog>
@@ -175,9 +182,13 @@ const INTERRUPTION = 60;      // jours : au-delà, la courbe est coupée
 const ETENDUE_MIN = 14;       // jours couverts au minimum pour annoncer une tendance
 const SEUIL_STABLE = 0.1;     // par semaine
 const VARIATION_RAPIDE = 1;   // kg par semaine
-const APP_VERSION = '2.3';        // MAJEUR.MINEUR
+const APP_VERSION = '2.4';        // MAJEUR.MINEUR
 const APP_DATE = '2026-12-18';    // date de mise en ligne, aaaa-mm-jj
 const API_MIN = 2;                // script minimal : 2 = tour de flancs
+const API_OBJECTIFS = 5;          // script nécessaire pour modifier les objectifs
+const OBJECTIFS = [['tour_taille_cible_cm', 'Tour de taille, cible', 'cm'], ['tour_flancs_cible_cm', 'Tour de flancs, cible', 'cm', 1],
+  ['poids_indicatif_bas_kg', 'Poids indicatif, bas', 'kg'], ['poids_indicatif_haut_kg', 'Poids indicatif, haut', 'kg'],
+  ['masse_grasse_cible_pct', 'Masse grasse, cible', '%', 1], ['masse_maigre_min_kg', 'Masse maigre, minimum', 'kg', 1]];
 /** Version du script : champ api, ou ancien numéro texte des scripts d'avant la convention. */
 const apiDe = r => typeof r.api === 'number' ? r.api : ({ '3.0': 1, '3.1': 2, '3.1.1': 3 }[r.version_script] ?? null);
 // Paramètres contrôlés par le diagnostic : [clé, obligatoire, type]
@@ -706,7 +717,71 @@ $('connexion').addEventListener('submit', async e => {
   $('phrase').value = '';
   ouvrir();
 });
-$('reglages-bouton').addEventListener('click', () => { afficherDiagnostic(); $('reglages').showModal(); });
+$('reglages-bouton').addEventListener('click', () => { afficherDiagnostic(); remplirObjectifs(); $('reglages').showModal(); });
+
+/* ---------- Objectifs (Réglages) ---------- */
+let objectifsLus = null;   // valeurs du Sheet au moment du préremplissage
+const texteValeur = v => v === null || v === undefined ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v);
+function remplirObjectifs() {
+  const form = $('objectifs');
+  form.hidden = !donnees?.parametres;
+  if (form.hidden) return;
+  objectifsLus = {};
+  $('objectifs-etat').replaceChildren();
+  $('objectifs-champs').replaceChildren(...OBJECTIFS.map(([cle, nom, unite, facultatif]) => {
+    const v = donnees.parametres[cle];
+    objectifsLus[cle] = v === undefined ? null : v;
+    return el('div', { classe: 'champ' }, el('label', { for: 'obj-' + cle }, nom + ' (' + unite + ')', el('span', { classe: 'discret' }, facultatif ? 'facultatif' : '')),
+      el('input', { id: 'obj-' + cle, 'data-cle': cle, type: 'text', inputmode: 'decimal', autocomplete: 'off', maxlength: 8, value: texteValeur(v) }));
+  }));
+  const api = diag.lecture?.version ?? null;
+  const possible = api !== null && api >= API_OBJECTIFS;
+  $('objectifs-enregistrer').disabled = !possible;
+  if (!possible) $('objectifs-etat').append(el('p', { classe: 'attention', style: 'margin-top:8px' }, 'Script à mettre à jour (version ' + (api ?? '?') + ', ' + API_OBJECTIFS + ' requise) pour modifier les objectifs.'));
+}
+function fautesObjectifs(liste) {
+  $('objectifs').querySelectorAll('.faute').forEach(n => n.remove());
+  $('objectifs').querySelectorAll('[aria-invalid]').forEach(n => n.removeAttribute('aria-invalid'));
+  for (const f of liste) { const c = $('obj-' + f.champ); if (c) { c.setAttribute('aria-invalid', 'true'); c.parentElement.append(el('div', { classe: 'faute' }, f.message)); } }
+}
+$('objectifs').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (enCours) return;
+  const valeurs = {};
+  for (const [cle] of OBJECTIFS) {
+    const t = $('obj-' + cle).value.trim();
+    if (t !== texteValeur(objectifsLus[cle])) valeurs[cle] = t;
+  }
+  fautesObjectifs([]); $('objectifs-etat').replaceChildren();
+  if (!Object.keys(valeurs).length) return $('objectifs-etat').append(el('p', { classe: 'discret', style: 'margin-top:8px' }, 'Aucun changement.'));
+  const bouton = $('objectifs-enregistrer');
+  enCours = true; bouton.disabled = true; bouton.textContent = 'Enregistrement…';
+  try {
+    const requete = { action: 'objectifs', valeurs, avant: objectifsLus };
+    let r = await appeler(requete);
+    if (!r.ok && r.code === 'confirmation') {
+      $('reglages').close();
+      const ok = await confirmer('Modifier les objectifs ?', r.details, 'Enregistrer');
+      $('reglages').showModal();
+      if (!ok) return;
+      r = await appeler({ ...requete, confirme: true });
+    }
+    if (!r.ok) {
+      if (r.code === 'validation') fautesObjectifs(r.details.filter(d => typeof d === 'object'));
+      if (r.code === 'acces') { $('reglages').close(); deconnecter(false); return message(r.message, 'erreur'); }
+      if (r.code === 'conflit') { await actualiser(); remplirObjectifs(); }
+      return $('objectifs-etat').append(el('div', { classe: 'message erreur', style: 'margin-top:8px' },
+        (r.code === 'reseau' ? 'Enregistrement non confirmé. ' : '') + r.message,
+        r.code === 'validation' ? null : el('ul', {}, ...(r.details || []).map(d => el('li', {}, typeof d === 'string' ? d : d.message)))));
+    }
+    donnees.parametres = r.parametres; retenir(); afficher();
+    remplirObjectifs();
+    $('objectifs-etat').append(el('div', { classe: 'message succes', style: 'margin-top:8px' }, r.inchange ? 'Aucun changement.' : '✓ Objectifs enregistrés.'));
+  } finally {
+    enCours = false; bouton.textContent = 'Enregistrer les objectifs';
+    bouton.disabled = !(diag.lecture?.version >= API_OBJECTIFS);
+  }
+});
 $('reglages-fermer').addEventListener('click', () => $('reglages').close());
 $('deconnecter').addEventListener('click', async () => {
   if (enCours) return;
