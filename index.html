@@ -5,187 +5,301 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Santé">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111417" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0F2740" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F2740" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png?v=1">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <title>Suivi santé</title>
 <style>
+/* Police hébergée dans le dépôt (SIL OFL 1.1, voir space-grotesk-OFL.txt) : aucun service tiers. */
+@font-face { font-family: 'Space Grotesk'; src: url('space-grotesk.woff2') format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap; }
+/* Design « Contrasté sobre » (claude/DESIGN.md). Toutes les couleurs passent par ces variables. */
 :root {
-  color-scheme: light dark;
-  --fond: #f4f5f7; --carte: #ffffff; --encre: #15191e; --encre2: #58616c; --trait: #dde1e6;
-  --accent: #1c5cab; --sur-accent: #ffffff; --serie: #2a78d6; --ancien: #8b949e; --zone: #eceff2;
-  --bon: #0a6b2c; --attention: #8a4b00; --danger: #b3261e;
+  --marine: #0F2740; --carte-marine: #0F2740; --filet: transparent;
+  --fond: #EEF2F6; --carte: #FFFFFF; --bord: #DCE3EA; --sep: #E3E9EF;
+  --texte: #10233A; --texte2: #4F657B; --sur-marine: #D5E1EC; --sur-marine2: #A9BFD3; --onglet-inactif: #A9BFD3;
+  --champ: #FFFFFF; --champ-bord: #CBD5DF; --placeholder: #76889A; --lien: #1F5A8E;
+  --bouton-fond: #0F2740; --bouton-texte: #FFFFFF;
+  --seg-fond: #DCE3EA; --seg-bord: transparent; --seg-actif: #FFFFFF; --seg-actif-texte: #0F2740; --seg-inactif: #2A3F55;
+  --anis: #C8F25A; --corail: #FF8A65;
+  --vert: #2E6B1F; --vert-fond: #E2F3C9; --vert-pastille: #2E6B1F; --vert-point: #5E9B2E;
+  --rouge: #B3261E; --rouge-fond: #FBE0DA; --rouge-pastille: #B3261E; --rouge-pointilles: #E39A8C;
+  --jauge-bas: #4F6E1F; --jauge-milieu: #2B4663; --jauge-haut: #7A3A2A;
+  --g-vide: #1A3552; --g-grille: #22405F; --g-fourchette: rgba(200, 242, 90, .14); --g-ancien: #7F95AB;
+  --chevron: #7A8CA0;
 }
 @media (prefers-color-scheme: dark) { :root {
-  --fond: #111417; --carte: #1b1f24; --encre: #eef1f4; --encre2: #a5aeb8; --trait: #31373e;
-  --accent: #7fb2f0; --sur-accent: #0d1b2c; --serie: #3987e5; --ancien: #7d8792; --zone: #252a30;
-  --bon: #6fce8c; --attention: #f0b45c; --danger: #ff9a91;
+  --carte-marine: #13304D; --filet: #1E3A57;
+  --fond: #071220; --carte: #0F2034; --bord: #1E3A57; --sep: #1E3A57;
+  --texte: #EAF0F6; --texte2: #9FB3C8; --onglet-inactif: #8FA6BD;
+  --champ: #0F2034; --champ-bord: #2A4663; --placeholder: #7F95AB; --lien: #8DB8E2;
+  --bouton-fond: #DCE6F0; --bouton-texte: #0F2740;
+  --seg-fond: #0F2034; --seg-bord: #1E3A57; --seg-actif: #2A4663; --seg-actif-texte: #FFFFFF; --seg-inactif: #B7C7D8;
+  --vert: #A6DB6E; --vert-fond: #21391A; --vert-pastille: #B9E58A; --vert-point: #8CCB4E;
+  --rouge: #FF9A8B; --rouge-fond: #46221F; --rouge-pastille: #FFA99C; --rouge-pointilles: #A4574D;
+  --jauge-milieu: #36557A; --g-vide: #0F2740; --g-grille: #24456A; --chevron: #8FA6BD;
 } }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.4 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; }
+html { -webkit-text-size-adjust: 100%; background: var(--fond); }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.35 'Space Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
 button, input, textarea { font: inherit; color: inherit; }
-button { min-height: 44px; cursor: pointer; border: 0; background: none; border-radius: 10px; padding: 8px 14px; }
-:focus-visible { outline: 3px solid var(--serie); outline-offset: 2px; }
+button { cursor: pointer; border: 0; background: none; padding: 0; text-align: left; }
+:focus-visible { outline: 3px solid var(--lien); outline-offset: 2px; }
 h1, h2, h3, p { margin: 0; }
-.icone { width: 44px; height: 44px; min-height: 44px; padding: 10px; color: var(--encre2); flex: none; }
-.icone svg { width: 24px; height: 24px; display: block; }
-#reglages .boutons { margin-top: 16px; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 1040px; margin: auto;
-  padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 4px calc(16px + env(safe-area-inset-left)); }
-h1 { font-size: 22px; }
-h2 { font-size: 17px; }
-main { max-width: 1040px; margin: auto; padding: 8px calc(16px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
-nav { position: fixed; z-index: 5; inset: auto 0 0 0; display: flex; background: var(--carte); border-top: 1px solid var(--trait);
-  padding: 6px calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); }
-nav button { flex: 1; min-height: 48px; font-weight: 600; color: var(--encre2); }
-nav button[aria-current] { color: var(--accent); background: var(--zone); }
-.carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
-.discret { color: var(--encre2); font-size: 14px; }
-.principal { background: var(--accent); color: var(--sur-accent); font-weight: 600; width: 100%; min-height: 50px; }
-.secondaire { border: 1px solid var(--trait); background: var(--carte); font-weight: 600; }
-.lien { color: var(--accent); font-weight: 600; padding: 8px 6px; }
-.rouge { color: var(--danger); }
-button:disabled { opacity: .55; cursor: default; }
-.message { border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--trait); border-left: 5px solid var(--encre2); background: var(--carte); }
-.message.erreur { border-left-color: var(--danger); }
-.message.succes { border-left-color: var(--bon); }
-.message ul { margin: 6px 0 0; padding-left: 20px; }
-/* accueil */
-.poids { font-size: 46px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
-.poids small { font-size: 20px; font-weight: 600; color: var(--encre2); letter-spacing: 0; }
-.ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid var(--trait); }
-.ligne > :last-child { text-align: right; }
-.ligne strong { white-space: nowrap; }
-.bon { color: var(--bon); } .attention { color: var(--attention); }
-details > summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
-details > summary::-webkit-details-marker { display: none; }
-.periodes { display: flex; gap: 6px; margin: 4px 0 12px; }
-.periodes button { flex: 1; border: 1px solid var(--trait); background: var(--carte); font-weight: 600; padding: 8px 4px; }
-.periodes button[aria-pressed=true] { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
-.graphe { position: relative; margin-top: 8px; touch-action: pan-y; }
+.discret { color: var(--texte2); font-size: 13px; }
+.mini { font-size: 13px; }
+/* Bandeau */
+header { background: var(--marine); color: #FFFFFF; border-bottom: 1px solid var(--filet);
+  padding: calc(14px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 14px calc(20px + env(safe-area-inset-left)); }
+.bandeau { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 480px; margin: auto; }
+h1 { font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
+#sous-titre { margin-top: 3px; font-size: 13px; color: var(--sur-marine2); }
+.icones { display: flex; margin-right: -10px; flex: none; }
+.icone { width: 44px; height: 44px; display: grid; place-items: center; color: #FFFFFF; border-radius: 12px; }
+.icone svg { width: 22px; height: 22px; }
+.tourne svg { animation: tour 1s linear infinite; }
+@keyframes tour { to { transform: rotate(360deg); } }
+/* Corps */
+main { max-width: 480px; margin: auto; padding: 18px calc(20px + env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
+.page { display: flex; flex-direction: column; gap: 14px; }
+.carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 18px; padding: 14px; }
+.marine { background: var(--carte-marine); color: #FFFFFF; border-radius: 18px; padding: 16px; }
+.marine h2 { font-size: 15px; font-weight: 500; color: var(--sur-marine2); }
+.marine .entete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.marine .entete span { font-size: 13px; color: var(--sur-marine2); text-align: right; }
+.marine .texte { font-size: 14px; color: var(--sur-marine); }
+.marine .faible { font-size: 13px; color: var(--sur-marine2); }
+.chiffre { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+.heros { font-size: 56px; font-weight: 600; letter-spacing: -.04em; line-height: 1; }
+.poids { font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.unite { font-size: 18px; color: var(--sur-marine2); }
+.ecart { margin-left: auto; padding: 4px 10px; border-radius: 10px; color: var(--marine); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.ecart.favorable { background: var(--anis); }
+.ecart.defavorable { background: var(--corail); }
+.ecart.neutre { background: var(--sur-marine2); }
+.droite { margin-left: auto; font-size: 14px; color: var(--sur-marine); text-align: right; }
+.corail { color: var(--corail); }
+.jauge { position: relative; height: 56px; margin-top: 14px; }
+.jauge .barre { position: absolute; left: 0; right: 0; top: 20px; height: 8px; border-radius: 4px; }
+.jauge .trait { position: absolute; top: 12px; width: 2px; height: 24px; margin-left: -1px; }
+.jauge .curseur { position: absolute; top: 15px; width: 18px; height: 18px; margin-left: -9px; border-radius: 9px; background: #FFFFFF; border: 3px solid var(--carte-marine); }
+.jauge .etiquette { position: absolute; top: 38px; font-size: 12px; font-weight: 500; transform: translateX(-50%); white-space: nowrap; }
+.tuiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tuile .nom { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--texte2); }
+.point { width: 8px; height: 8px; border-radius: 4px; background: var(--vert-point); flex: none; }
+.tuile .valeur { margin-top: 6px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.tuile .valeur small { font-size: 14px; font-weight: 400; color: var(--texte2); letter-spacing: 0; }
+.tuile .ligne2 { margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--texte2); }
+.vert, .tuile .ligne2.vert { color: var(--vert); } .rouge, .tuile .ligne2.rouge { color: var(--rouge); }
+.graphe { position: relative; margin-top: 12px; touch-action: pan-y; }
 .graphe svg { display: block; width: 100%; height: auto; overflow: visible; }
-.graphe text { font-size: 12px; fill: var(--encre2); }
-.bulle { position: absolute; top: 0; pointer-events: none; background: var(--encre); color: var(--carte); border-radius: 8px; padding: 5px 9px; font-size: 13px; white-space: nowrap; transform: translateX(-50%); }
-/* saisie */
-.champ { display: grid; grid-template-columns: 1fr 112px; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--trait); }
-.champ:first-of-type { border-top: 0; }
-.champ label { font-weight: 600; }
-.champ label span { display: block; font-weight: 400; }
-input, textarea { width: 100%; min-height: 46px; font-size: 17px; border: 1px solid var(--ancien); border-radius: 10px; background: var(--fond); padding: 8px 12px; }
-.champ input { text-align: right; font-variant-numeric: tabular-nums; }
-.champ input[type=date] { -webkit-appearance: none; appearance: none; text-align: center; }
-.champ.date { grid-template-columns: 1fr 170px; }
-[aria-invalid=true] { border: 2px solid var(--danger); }
-.faute { grid-column: 1 / -1; color: var(--danger); font-size: 14px; }
-.actions { position: sticky; bottom: calc(61px + env(safe-area-inset-bottom)); z-index: 4; display: flex; gap: 8px; padding: 8px 0; background: var(--fond); }
-/* historique */
-.annee { margin: 18px 0 6px; }
-.mesure { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; margin-bottom: 8px; }
-.mesure > summary { color: var(--encre); font-size: 16px; font-weight: 400; min-height: 52px; padding: 8px 14px; justify-content: space-between; gap: 10px; }
-.mesure .corps { padding: 0 14px 12px; }
-.mesure .ligne { padding: 7px 0; }
-.boutons { display: flex; gap: 8px; margin-top: 10px; }
-.boutons button { flex: 1; }
-dialog { border: 0; border-radius: 16px; padding: 20px; width: min(400px, calc(100vw - 32px)); background: var(--carte); color: var(--encre); }
-dialog::backdrop { background: rgb(0 0 0 / .5); }
+.graphe text { font-size: 11px; fill: var(--sur-marine2); font-family: inherit; }
+.bulle { position: absolute; top: 0; pointer-events: none; background: #FFFFFF; color: var(--marine); border-radius: 8px; padding: 5px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; transform: translateX(-50%); }
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+.lien { color: var(--lien); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+/* Messages */
+.message { border-radius: 14px; padding: 12px 14px; border: 1px solid var(--bord); border-left: 5px solid var(--texte2); background: var(--carte); font-size: 14px; }
+.message.erreur { border-left-color: var(--rouge); }
+.message.succes { border-left-color: var(--vert-point); }
+.message ul { margin: 6px 0 0; padding-left: 20px; }
+#etat:empty { display: none; }
+#etat { margin-bottom: 14px; }
+/* Formulaires */
+.bloc { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 13px; color: var(--texte2); }
+.boite { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px; border-radius: 12px; background: var(--champ); border: 1px solid var(--champ-bord); color: var(--texte); }
+.boite:has([aria-invalid=true]) { border: 2px solid var(--rouge); }
+.boite input { flex: 1; min-width: 0; width: 0; border: 0; background: none; outline: none; font-size: 17px; color: var(--texte); padding: 0; height: 100%; }
+.boite input::placeholder { color: var(--placeholder); opacity: 1; }
+.boite input[type=date] { -webkit-appearance: none; appearance: none; text-align: left; }
+.boite .u { font-size: 14px; color: var(--texte2); flex: none; }
+.boite:focus-within { border-color: var(--lien); }
+.faute { color: var(--rouge); font-size: 13px; font-weight: 500; }
+.grille2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.section { display: flex; flex-direction: column; gap: 12px; }
+.section-titre { display: flex; justify-content: space-between; align-items: baseline; }
+.section-titre h2 { font-size: 18px; font-weight: 600; }
+#saisie form { display: flex; flex-direction: column; gap: 20px; }
+.principal { height: 54px; width: 100%; border-radius: 14px; background: var(--bouton-fond); color: var(--bouton-texte); font-size: 17px; font-weight: 600; text-align: center; }
+.secondaire { min-height: 48px; border-radius: 14px; border: 1px solid var(--champ-bord); background: var(--carte); color: var(--texte); font-weight: 600; text-align: center; padding: 0 14px; }
+.secondaire.alerte { color: var(--rouge); }
+button:disabled { opacity: .55; cursor: default; }
+.boutons { display: flex; gap: 10px; }
+.boutons > * { flex: 1; }
+.case { display: flex; gap: 12px; align-items: center; min-height: 44px; font-size: 15px; color: var(--texte); }
+.case input { width: 22px; height: 22px; flex: none; accent-color: var(--lien); }
+/* Segments */
+.segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; border-radius: 12px; background: var(--seg-fond); border: 1px solid var(--seg-bord); }
+.segments button { height: 44px; border-radius: 9px; font-size: 14px; text-align: center; color: var(--seg-inactif); }
+.segments button[aria-pressed=true] { background: var(--seg-actif); color: var(--seg-actif-texte); font-weight: 700; box-shadow: 0 1px 2px rgba(15, 39, 64, .15); }
+/* Historique */
+.groupe h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texte2); }
+.groupe .carte { padding: 0 16px; }
+.mesure { border-bottom: 1px solid var(--sep); }
+.mesure:last-child { border-bottom: 0; }
+.mesure > summary { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 9px 0; }
+.mesure > summary .gauche { flex: 1; min-width: 0; }
+.mesure .date { display: block; font-size: 16px; font-weight: 600; }
+.mesure .infos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--texte2); margin-top: 4px; }
+.mesure .infos .com { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.pastille { padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+.pastille.v { background: var(--vert-fond); color: var(--vert-pastille); }
+.pastille.r { background: var(--rouge-fond); color: var(--rouge-pastille); }
+.mesure .kg { text-align: right; flex: none; }
+.mesure .kg b { display: block; font-size: 18px; font-weight: 600; }
+.mesure .kg b small { font-size: 13px; font-weight: 400; color: var(--texte2); }
+.mesure .kg span { display: block; font-size: 13px; color: var(--texte2); }
+.chevron { width: 16px; height: 16px; flex: none; stroke: var(--chevron); transition: transform .15s; transform-origin: 50% 50%; }
+.mesure[open] .chevron { transform: rotate(90deg); }
+.corps { padding: 0 0 14px; }
+.corps .l { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--sep); font-size: 14px; }
+.corps .l span:first-child { color: var(--texte2); }
+.corps .boutons { margin-top: 10px; }
+.coupure { display: flex; align-items: center; gap: 10px; color: var(--rouge); font-size: 13px; font-weight: 600; }
+.coupure span { flex: 1; border-top: 1.5px dashed var(--rouge-pointilles); }
+/* Barre d'onglets */
+nav { position: fixed; z-index: 5; inset: auto 0 0 0; background: var(--marine); border-top: 1px solid var(--filet);
+  padding: 6px calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); }
+nav .onglets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 480px; margin: auto; }
+nav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; min-height: 48px; font-size: 12px; color: var(--onglet-inactif); }
+nav button svg { width: 22px; height: 22px; }
+nav button[aria-current] { color: #FFFFFF; font-weight: 700; }
+nav button[aria-current] svg { stroke-width: 2; }
+/* Fenêtres */
+dialog { border: 1px solid var(--bord); border-radius: 18px; padding: 20px; width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); background: var(--carte); color: var(--texte); }
+dialog::backdrop { background: rgb(4 12 22 / .6); }
+dialog h2 { font-size: 20px; font-weight: 600; }
+dialog h3 { font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texte2); margin: 18px 0 6px; }
 dialog ul { padding-left: 20px; }
-.case { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 10px 0; }
-.case input { width: 22px; min-height: 22px; flex: none; }
-#connexion { max-width: 460px; margin: auto; }
-#connexion label.titre { display: block; font-weight: 600; margin: 14px 0 6px; }
-@media (min-width: 800px) {
-  main { padding-bottom: 32px; }
-  nav { position: static; max-width: 1040px; margin: auto; background: none; border: 0; padding: 4px 16px; gap: 8px; }
-  nav button { flex: none; padding: 8px 20px; }
-  #accueil .colonnes { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
-  #saisie, #historique { max-width: 620px; margin: auto; }
-  .actions { bottom: 0; }
-}
+.rangee { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; border-top: 1px solid var(--sep); border-bottom: 1px solid var(--sep); font-size: 16px; font-weight: 500; margin-top: 18px; }
+.retour { color: var(--lien); font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 4px; margin: -10px 0 4px -4px; }
+#diagnostic { margin-top: 14px; }
+#diagnostic > summary { min-height: 44px; display: flex; align-items: center; color: var(--lien); font-weight: 600; }
+.diag { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--sep); font-size: 13px; }
+.diag span:last-child { text-align: right; overflow-wrap: anywhere; }
+#versions { margin-top: 18px; font-size: 14px; color: var(--texte2); }
+#objectifs .bloc { margin-bottom: 12px; }
 </style>
 </head>
 <body>
-<header><h1>Suivi santé</h1>
-  <button id="reglages-bouton" class="icone" data-a="settings" aria-label="Réglages" title="Réglages">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-      <path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>
-    </svg>
-  </button></header>
-<nav id="navigation" aria-label="Pages" hidden>
-  <button data-page="accueil">Accueil</button><button data-page="saisie">Saisir</button><button data-page="historique">Historique</button>
-</nav>
+<header><div class="bandeau">
+  <div><h1 id="titre">Ma santé</h1><p id="sous-titre"></p></div>
+  <div class="icones">
+    <button id="actualiser" class="icone" aria-label="Actualiser" title="Actualiser" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg>
+    </button>
+    <button id="reglages-bouton" class="icone" data-a="settings" aria-label="Réglages" title="Réglages">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>
+      </svg>
+    </button>
+  </div>
+</div></header>
 <main>
   <div id="etat" aria-live="polite"></div>
 
-  <form id="connexion" class="carte" hidden>
-    <h2>Connexion</h2>
-    <label class="titre" for="url">URL du script (se termine par /exec)</label>
-    <input id="url" name="username" type="text" inputmode="url" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-    <label class="titre" for="phrase">Phrase de passe</label>
-    <input id="phrase" name="password" type="password" autocomplete="current-password" required>
+  <form id="connexion" class="carte page" hidden>
+    <label class="bloc">URL du script (se termine par /exec)
+      <span class="boite"><input id="url" name="username" type="text" inputmode="url" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></span></label>
+    <label class="bloc">Phrase de passe
+      <span class="boite"><input id="phrase" name="password" type="password" autocomplete="current-password" required></span></label>
     <label class="case"><input id="memoriser" type="checkbox" checked><span>Rester connecté sur cet appareil</span></label>
-    <p class="discret">L'URL, la phrase et une copie des mesures restent alors dans ce navigateur. « Déconnexion » les efface.</p>
-    <button class="principal" style="margin-top:14px">Se connecter</button>
+    <p class="discret">L'URL, la phrase et une copie des mesures restent alors dans ce navigateur. « Déconnexion », dans Réglages, les efface.</p>
+    <button class="principal">Se connecter</button>
   </form>
 
-  <section id="accueil" hidden><div class="colonnes"><div id="resume"></div><div id="graphiques"></div></div></section>
+  <section id="accueil" class="page" hidden>
+    <div id="resume" class="page"></div>
+    <div id="graphiques" class="page"></div>
+    <details class="carte"><summary class="lien">Comment c'est calculé</summary><p class="discret" id="calculs"></p></details>
+  </section>
 
   <section id="saisie" hidden>
     <form id="formulaire" novalidate>
-      <div class="carte"><h2 id="titre-saisie">Nouvelle mesure</h2><div id="champs-balance"></div></div>
-      <div class="carte"><h2>Mensurations <span class="discret">facultatif</span></h2><div id="champs-corps"></div></div>
-      <div class="carte"><label for="commentaire"><strong>Commentaire</strong> <span class="discret">facultatif</span></label>
-        <textarea id="commentaire" rows="2" maxlength="500" style="margin-top:8px"></textarea></div>
-      <div class="actions"><button type="button" id="annuler" class="secondaire" hidden>Annuler</button><button id="enregistrer" class="principal">Enregistrer</button></div>
+      <div class="bloc"><label for="date">Date</label>
+        <span class="boite"><input id="date" type="date" min="2000-01-01" required><span class="u" id="date-indice"></span></span></div>
+      <div class="section"><div class="section-titre"><h2>Balance</h2><span class="discret">6 valeurs</span></div><div id="champs-balance" class="grille2"></div></div>
+      <div class="section"><div class="section-titre"><h2>Mensurations</h2><span class="discret">facultatives</span></div><div id="champs-corps" class="grille2"></div>
+        <p class="discret" id="methodes"></p></div>
+      <div class="bloc"><label for="commentaire">Commentaire</label>
+        <span class="boite"><input id="commentaire" type="text" maxlength="500" placeholder="Facultatif" autocomplete="off" enterkeyhint="done"></span></div>
+      <div class="boutons"><button type="button" id="annuler" class="secondaire" hidden>Annuler</button></div>
+      <button id="enregistrer" class="principal">Enregistrer la mesure</button>
     </form>
   </section>
 
-  <section id="historique" hidden></section>
+  <section id="historique" class="page" hidden>
+    <div id="filtre" class="segments" role="group" aria-label="Filtre"></div>
+    <div id="liste" class="page" style="gap:16px"></div>
+  </section>
 </main>
+<nav id="navigation" aria-label="Pages" hidden><div class="onglets">
+  <button data-page="accueil"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>Accueil</button>
+  <button data-page="saisie"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Saisir</button>
+  <button data-page="historique"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Historique</button>
+</div></nav>
+
 <dialog id="reglages" aria-labelledby="reglages-titre">
-  <h2 id="reglages-titre">Réglages</h2>
-  <form id="objectifs" novalidate hidden style="margin-top:12px">
-    <h3 style="font-size:16px">Objectifs</h3>
-    <p class="discret">Case vide : pas de cible (si le réglage le permet).</p>
-    <div id="objectifs-champs"></div>
-    <div id="objectifs-etat" aria-live="polite"></div>
-    <button id="objectifs-enregistrer" class="principal" style="margin-top:8px">Enregistrer les objectifs</button>
-  </form>
-  <details id="diagnostic" style="margin-top:12px"><summary>Diagnostic</summary><div id="diagnostic-corps"></div></details>
-  <div class="boutons"><button id="deconnecter" class="secondaire rouge" hidden>Déconnexion</button><button id="reglages-fermer" class="principal">Fermer</button></div>
-  <p id="versions" class="discret" style="margin-top:16px;font-size:14px"></p>
+  <div id="vue-principale">
+    <h2 id="reglages-titre">Réglages</h2>
+    <h3>Accueil</h3>
+    <p class="discret">Graphiques de mensurations affichés sous les tuiles :</p>
+    <div id="choix-graphes"></div>
+    <p class="discret" style="margin:10px 0 8px">Période des graphiques :</p>
+    <div id="choix-periode" class="segments" role="group" aria-label="Période des graphiques"></div>
+    <p class="discret" style="margin-top:8px">Ces choix sont gardés sur cet appareil.</p>
+    <button id="ouvrir-objectifs" class="rangee" hidden><span>Objectifs</span>
+      <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <details id="diagnostic"><summary>Diagnostic</summary><div id="diagnostic-corps"></div></details>
+    <div class="boutons" style="margin-top:16px"><button id="deconnecter" class="secondaire alerte" hidden>Déconnexion</button><button id="reglages-fermer" class="principal" style="height:48px">Fermer</button></div>
+  </div>
+  <div id="vue-objectifs" hidden>
+    <button id="retour-reglages" class="retour"><svg class="chevron" style="transform:rotate(180deg);stroke:currentColor" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>Réglages</button>
+    <h2>Objectifs</h2>
+    <p class="discret" style="margin:6px 0 14px">Modifiés dans le Sheet après confirmation. Case vide : pas de cible, pour les objectifs facultatifs.</p>
+    <form id="objectifs" novalidate>
+      <div id="objectifs-champs"></div>
+      <div id="objectifs-etat" aria-live="polite"></div>
+      <button id="objectifs-enregistrer" class="principal" style="margin-top:8px">Enregistrer les objectifs</button>
+    </form>
+  </div>
+  <p id="versions"></p>
 </dialog>
 <dialog id="dialogue" aria-labelledby="dialogue-titre">
   <h2 id="dialogue-titre"></h2><div id="dialogue-corps" style="margin-top:8px"></div>
-  <div class="boutons"><button class="secondaire" data-reponse="non">Annuler</button><button class="principal" data-reponse="oui"></button></div>
+  <div class="boutons" style="margin-top:12px"><button class="secondaire" data-reponse="non">Annuler</button><button class="principal" style="height:48px" data-reponse="oui"></button></div>
 </dialog>
-
 <script>
 'use strict';
 /* Aucune mesure, URL ou phrase de passe dans ce fichier. */
+const APP_VERSION = '2.5';        // MAJEUR.MINEUR
+const APP_DATE = '2026-12-19';    // date de mise en ligne, aaaa-mm-jj
+const API_MIN = 2;                // script minimal : 2 = tour de flancs
+const API_OBJECTIFS = 5;          // script nécessaire pour modifier les objectifs
 const BALANCE = [
   ['poids_kg', 'Poids', 'kg'], ['masse_grasse_pct', 'Masse grasse', '%'], ['masse_hydrique_pct', 'Masse hydrique', '%'],
   ['masse_musculaire_pct', 'Masse musculaire', '%'], ['masse_osseuse_pct', 'Masse osseuse', '%'], ['calories_kcal', 'Calories', 'kcal']];
-const CORPS = [['tour_taille_cm', 'Tour de taille', 'cm', 'au nombril'],
-  ['tour_flancs_cm', "Tour de flancs (poignées d'amour)", 'cm', '', "Debout, pieds joints, ventre relâché, en fin d'expiration. Ruban horizontal juste au-dessus des os du bassin, au plus large des flancs. Toujours au même endroit."],
-  ['tour_cou_cm', 'Tour de cou', 'cm'], ['tour_poitrine_cm', 'Tour de poitrine', 'cm']];
+// [clé, libellé, unité, nom court]
+const CORPS = [['tour_taille_cm', 'Tour de taille', 'cm', 'taille'], ['tour_flancs_cm', 'Tour de flancs', 'cm', 'flancs'],
+  ['tour_poitrine_cm', 'Tour de poitrine', 'cm', 'poitrine'], ['tour_cou_cm', 'Tour de cou', 'cm', 'cou']];
 const CHAMPS = BALANCE.concat(CORPS);
+const METHODES = "Taille : au nombril, ventre relâché, après une expiration normale. Flancs (poignées d'amour) : debout, pieds joints, ventre relâché, en fin d'expiration ; ruban horizontal juste au-dessus des os du bassin, au plus large des flancs, toujours au même endroit.";
+const GRAPHES_CHOIX = [['tour_taille_cm', 'Tour de taille'], ['tour_flancs_cm', 'Tour de flancs'], ['tour_poitrine_cm', 'Tour de poitrine']];
+const PERIODES = [['6m', '6 mois', 183], ['2a', '2 ans', 731], ['tout', 'Tout', 0]];
 const INTERRUPTION = 60;      // jours : au-delà, la courbe est coupée
 const ETENDUE_MIN = 14;       // jours couverts au minimum pour annoncer une tendance
 const SEUIL_STABLE = 0.1;     // par semaine
 const VARIATION_RAPIDE = 1;   // kg par semaine
-const APP_VERSION = '2.4';        // MAJEUR.MINEUR
-const APP_DATE = '2026-12-18';    // date de mise en ligne, aaaa-mm-jj
-const API_MIN = 2;                // script minimal : 2 = tour de flancs
-const API_OBJECTIFS = 5;          // script nécessaire pour modifier les objectifs
 const OBJECTIFS = [['tour_taille_cible_cm', 'Tour de taille, cible', 'cm'], ['tour_flancs_cible_cm', 'Tour de flancs, cible', 'cm', 1],
   ['poids_indicatif_bas_kg', 'Poids indicatif, bas', 'kg'], ['poids_indicatif_haut_kg', 'Poids indicatif, haut', 'kg'],
   ['masse_grasse_cible_pct', 'Masse grasse, cible', '%', 1], ['masse_maigre_min_kg', 'Masse maigre, minimum', 'kg', 1]];
@@ -197,10 +311,18 @@ const PARAMETRES_ATTENDUS = [['taille_cm', 1], ['ratio_taille_max', 1], ['tour_c
   ['tour_taille_cible_cm', 1], ['poids_indicatif_bas_kg', 1], ['poids_indicatif_haut_kg', 1],
   ['masse_grasse_cible_pct', 0], ['masse_maigre_min_kg', 0], ['tour_flancs_cible_cm', 0]];
 let diag = { lecture: null };
-const CLES = { acces: 'sante.acces', copie: 'sante.copie', brouillon: 'sante.brouillon' };
+const CLES = { acces: 'sante.acces', copie: 'sante.copie', brouillon: 'sante.brouillon', affichage: 'sante.affichage' };
 
 const $ = id => document.getElementById(id);
-let acces = null, donnees = null, edition = null, idNouvelle = null, enCours = false, periode = 'tout';
+let acces = null, donnees = null, edition = null, idNouvelle = null, enCours = false, filtre = 'tout';
+/** Choix d'affichage de l'accueil, gardés sur l'appareil (pas des données de santé ; conservés à la déconnexion). */
+let affichage = (() => {
+  let a = null;
+  try { a = JSON.parse(localStorage.getItem(CLES.affichage)); } catch { /* stockage indisponible */ }
+  const graphes = Array.isArray(a?.graphes) ? a.graphes.filter(c => GRAPHES_CHOIX.some(g => g[0] === c)) : ['tour_taille_cm'];
+  const periode = PERIODES.some(p => p[0] === a?.periode) ? a.periode : '2a';
+  return { graphes, periode };
+})();
 
 /* ---------- Outils ---------- */
 function el(balise, options = {}, ...enfants) {
@@ -305,14 +427,26 @@ function integrer(m) {
 }
 
 /* ---------- Navigation ---------- */
+let pageActive = null;
 function aller(page) {
+  pageActive = page;
   for (const p of ['accueil', 'saisie', 'historique']) $(p).hidden = p !== page;
-  for (const b of $('navigation').children) b.dataset.page === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  for (const b of $('navigation').querySelectorAll('[data-page]')) b.dataset.page === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   if (page === 'accueil') dessinerGraphiques();
-  scrollTo(0, 0);
+  bandeau(); scrollTo(0, 0);
+}
+/** Titre et sous-titre du bandeau, selon la page. */
+function bandeau() {
+  const pesees = donnees ? avec('poids_kg') : [], der = pesees.at(-1);
+  let titre = 'Ma santé', sous = acces ? '' : 'Connexion';
+  if (acces && pageActive === 'accueil') sous = der ? 'Dernière pesée ' + il(jour(aujourdhui()) - jour(der.date)) : 'Aucune pesée';
+  if (acces && pageActive === 'saisie') { titre = edition ? 'Correction' : 'Nouvelle mesure'; sous = edition ? 'Mesure du ' + dateFr(edition.date) : der ? 'Dernière pesée le ' + dateFr(der.date) : ''; }
+  if (acces && pageActive === 'historique') { titre = 'Historique'; sous = pesees.length ? nb(pesees.length) + (pesees.length > 1 ? ' pesées' : ' pesée') + ' depuis ' + moisAnnee(pesees[0].date).toLowerCase() : 'Aucune pesée'; }
+  $('titre').textContent = titre; $('sous-titre').textContent = sous;
 }
 function ouvrir() {
-  $('connexion').hidden = true; $('navigation').hidden = false; $('deconnecter').hidden = false;
+  $('connexion').hidden = true;
+  for (const p of ['navigation', 'deconnecter', 'actualiser', 'ouvrir-objectifs']) $(p).hidden = false;
   restaurerBrouillon();
   afficher(); aller('accueil');
 }
@@ -320,12 +454,13 @@ function deconnecter(effacerBrouillon = true) {
   acces = null; donnees = null; edition = null;
   ecrireCle(CLES.acces, null); ecrireCle(CLES.copie, null);
   if (effacerBrouillon) { ecrireCle(CLES.brouillon, null); viderFormulaire(); }
-  for (const p of ['accueil', 'saisie', 'historique', 'navigation', 'deconnecter']) $(p).hidden = true;
-  for (const p of ['resume', 'graphiques', 'historique']) $(p).replaceChildren();
+  for (const p of ['accueil', 'saisie', 'historique', 'navigation', 'deconnecter', 'actualiser', 'ouvrir-objectifs']) $(p).hidden = true;
+  for (const p of ['resume', 'graphiques', 'liste']) $(p).replaceChildren();
+  pageActive = null; bandeau();
   indices();
   $('phrase').value = ''; $('connexion').hidden = false;
 }
-function afficher() { afficherResume(); dessinerGraphiques(); afficherHistorique(); indices(); afficherDiagnostic(); }
+function afficher() { afficherResume(); dessinerGraphiques(); afficherHistorique(); indices(); afficherDiagnostic(); bandeau(); }
 
 /* ---------- Versions et diagnostic (aucune mesure affichée) ---------- */
 function afficherDiagnostic() {
@@ -342,7 +477,7 @@ function afficherDiagnostic() {
       : typeof v === type ? '✓ ' + (type === 'number' ? nb(v) : v) : '✗ « ' + v + ' » : ' + (type === 'number' ? 'texte au lieu d\'un nombre' : 'format inattendu');
     lignes.push([cle, etat]);
   }
-  $('diagnostic-corps').replaceChildren(...lignes.map(([a, b]) => el('div', { classe: 'ligne', style: 'font-size:14px' }, el('span', {}, a), el('span', { classe: b.includes('✗') ? 'rouge' : '' }, b))),
+  $('diagnostic-corps').replaceChildren(...lignes.map(([a, b]) => el('div', { classe: 'diag' }, el('span', {}, a), el('span', { classe: b.includes('✗') ? 'rouge' : '' }, b))),
     el('p', { classe: 'discret', style: 'margin-top:8px' }, 'Ce diagnostic ne contient ni mesure, ni URL, ni phrase de passe : tu peux le copier tel quel.'));
 }
 
@@ -366,154 +501,195 @@ function tendance(mesures, champ) {
 }
 
 /* ---------- Accueil ---------- */
-function ligne(nom, sous, valeur, detail, classe = '') {
-  return el('div', { classe: 'ligne' }, el('div', {}, nom, sous ? el('div', { classe: 'discret' }, sous) : null),
-    el('div', {}, el('strong', { classe }, valeur), detail ? el('div', { classe: 'discret' }, detail) : null));
-}
 const arrondi = v => Math.round(v * 100) / 100;
-/** r : { sous, statut(valeur) -> [texte, classe] }. Sans mesure : « À mesurer ». */
-function repere(nom, mesure, champ, unite, r, ancien, facultatif) {
-  if (!mesure) return ligne(nom, r.sous, facultatif ? 'Pas encore mesuré' : 'À mesurer', ancien ? 'anciennes valeurs non utilisées' : null, facultatif ? '' : 'attention');
-  const [texte, classe] = r.statut(mesure[champ]);
-  return ligne(nom, r.sous, nb(mesure[champ], 1) + ' ' + unite, [texte, champ === 'poids_kg' ? '' : dateFr(mesure.date)].filter(Boolean).join(' · '), classe);
+const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+const moisAnnee = iso => MOIS[+iso.slice(5, 7) - 1] + ' ' + iso.slice(0, 4);
+const duree = jours => { const m = Math.round(jours / 30.44); return m >= 2 ? m + ' mois' : nb(jours) + ' jours'; };
+const sens = p => Math.abs(p) < SEUIL_STABLE ? 'stable' : p < 0 ? 'en baisse' : 'en hausse';
+const debutMens = () => param('mensurations_depuis', 'string') || '';
+const valides = champ => avec(champ).filter(m => m.date >= debutMens());
+function alerteTaille() { const t = param('taille_cm'), r = param('ratio_taille_max'); return t && r ? arrondi(t * r) : null; }
+function texteTendance(t, unite, quoi) {
+  if (t.pente === null) return 'Tendance : pas encore (' + t.n + ' ' + quoi + (t.n > 1 ? 's' : '') + ' sur ' + Math.round(t.jours / 7) + ' semaines, ' +
+    (t.n < t.mini ? 'il en faut ' + t.mini : 'il faut ' + ETENDUE_MIN + ' jours d\'écart') + ').';
+  return 'Tendance sur ' + Math.round(t.jours / 7) + ' semaines : ' + sens(t.pente) + ' (' + signe(t.pente, 2) + ' ' + unite + '/sem., ' + t.n + ' ' + quoi + 's).';
 }
-function sousLimite(max, unite) {   // repère « rester en dessous »
-  return { sous: 'repère : moins de ' + nb(max) + ' ' + unite, statut: v => { const e = arrondi(v - max);
-    return e < 0 ? ['✓ ' + nb(-e) + ' en dessous', 'bon'] : [e === 0 ? '▲ au niveau du repère' : '▲ ' + nb(e) + ' au-dessus', 'attention']; } };
-}
-function repereTaille(cible, alerte) {
-  if (cible === null && alerte === null) return null;
-  if (cible === null) return sousLimite(alerte, 'cm');
-  return { sous: 'cible ' + nb(cible) + ' cm' + (alerte !== null ? ' · alerte ' + nb(alerte) + ' cm' : ''), statut: v => {
-    if (alerte !== null && v >= alerte) return ['▲ ' + nb(arrondi(v - alerte)) + ' au-dessus de l\'alerte', 'rouge'];
-    return v <= cible ? ['✓ cible atteinte', 'bon'] : ['▲ ' + nb(arrondi(v - cible)) + ' au-dessus de la cible', 'attention']; } };
-}
-function reperePoids() {
-  const bas = param('poids_indicatif_bas_kg'), haut = param('poids_indicatif_haut_kg');
-  if (bas === null || haut === null) { const r = param('poids_repere_kg'); return r === null ? null : sousLimite(r, 'kg'); }
-  return { sous: 'repère indicatif : ' + nb(bas) + ' à ' + nb(haut) + ' kg, conséquence des cibles', statut: v =>
-    v > haut ? [nb(arrondi(v - haut)) + ' au-dessus', ''] : v < bas ? [nb(arrondi(bas - v)) + ' en dessous', ''] : ['✓ dans la fourchette', 'bon'] };
-}
-function repereFlancs(cible) {
-  return cible === null ? { sous: 'pas encore de cible', statut: () => ['', ''] } : sousLimite(cible, 'cm');
-}
+
 function afficherResume() {
   const zone = $('resume');
   zone.replaceChildren();
   if (!donnees) return;
-  const pesees = avec('poids_kg'), derniere = pesees.at(-1), avant = pesees.at(-2);
-  if (!derniere) { zone.append(el('div', { classe: 'carte' }, el('p', {}, 'Aucune pesée enregistrée.'))); return; }
-  const depuis = jour(aujourdhui()) - jour(derniere.date), limite = param('alerte_pesee_jours') ?? 21;
-  const taille = param('taille_cm'), ratio = param('ratio_taille_max');
-  const debut = param('mensurations_depuis', 'string') || '';
-  const tours = avec('tour_taille_cm'), cous = avec('tour_cou_cm'), flancs = avec('tour_flancs_cm');
-  const toursValides = tours.filter(m => m.date >= debut), cousValides = cous.filter(m => m.date >= debut), flancsValides = flancs.filter(m => m.date >= debut);
-  const maigres = pesees.filter(m => m.masse_grasse_pct !== null).map(m => ({ date: m.date, masse_maigre_kg: m.poids_kg * (1 - m.masse_grasse_pct / 100) }));
-  const repereSur = (r, nom, mesure, champ, unite, ancien, facultatif) => r ? repere(nom, mesure, champ, unite, r, ancien, facultatif) : null;
-
-  zone.append(el('div', { classe: 'carte' },
-    el('p', { classe: 'discret' }, 'Dernière pesée · ' + dateFr(derniere.date) + ', ' + il(depuis)),
-    el('p', { classe: 'poids' }, nb(derniere.poids_kg, 1), el('small', {}, ' kg')),
-    avant ? el('p', {}, signe(derniere.poids_kg - avant.poids_kg) + ' kg depuis le ' + dateFr(avant.date)) : null,
-    depuis > limite ? el('p', { classe: 'attention', style: 'margin-top:8px;font-weight:600' }, '▲ Pesée à faire : plus de ' + nb(limite) + ' jours') : null,
-    el('button', { classe: 'principal', style: 'margin-top:14px', clic: () => aller('saisie') }, 'Saisir une mesure')));
-
-  zone.append(el('div', { classe: 'carte' }, el('h2', { style: 'margin-bottom:8px' }, 'Repères'),
-    repereSur(repereTaille(param('tour_taille_cible_cm'), taille && ratio ? taille * ratio : null), 'Tour de taille', toursValides.at(-1), 'tour_taille_cm', 'cm', tours.length),
-    repereSur(repereFlancs(param('tour_flancs_cible_cm')), 'Tour de flancs', flancsValides.at(-1), 'tour_flancs_cm', 'cm', flancs.length, true),
-    repereSur(reperePoids(), 'Poids', derniere, 'poids_kg', 'kg'),
-    repereSur(param('tour_cou_max_cm') === null ? null : sousLimite(param('tour_cou_max_cm'), 'cm'), 'Tour de cou', cousValides.at(-1), 'tour_cou_cm', 'cm', cous.length)));
-
-  const carte = el('div', { classe: 'carte' }, el('h2', { style: 'margin-bottom:8px' }, 'Tendances'));
-  const mini = param('masse_maigre_min_kg'), mm = maigres.at(-1);
-  const sousMaigre = mm ? 'calcul : ' + nb(mm.masse_maigre_kg, 1) + ' kg le ' + dateFr(mm.date) + (mini !== null ? ', ' + signe(mm.masse_maigre_kg - mini) + ' kg par rapport au minimum de ' + nb(mini) + ' kg' : '') : null;
-  for (const [nom, t, unite, sous] of [['Poids', tendance(pesees, 'poids_kg'), 'kg'], ['Tour de taille', tendance(toursValides, 'tour_taille_cm'), 'cm'],
-    ...(flancs.length ? [['Tour de flancs', tendance(flancsValides, 'tour_flancs_cm'), 'cm']] : []),
-    ...(mm ? [['Masse maigre', tendance(maigres, 'masse_maigre_kg'), 'kg', sousMaigre]] : [])]) {
-    const titre = nom;
-    if (t.pente === null) carte.append(ligne(titre, t.n + (t.n > 1 ? ' mesures' : ' mesure') + ' sur ' + t.jours + ' jours', 'Pas encore', t.n < t.mini ? 'il en faut ' + t.mini : 'il faut ' + ETENDUE_MIN + ' jours d\'écart'));
-    else carte.append(ligne(titre, t.n + ' mesures sur ' + t.jours + ' jours',
-      (Math.abs(t.pente) < SEUIL_STABLE ? '→ stable' : t.pente < 0 ? '↘ en baisse' : '↗ en hausse'), signe(t.pente, 2) + ' ' + unite + ' par semaine'));
-    if (sous) carte.append(el('p', { classe: 'discret', style: 'margin:-4px 0 8px' }, sous));
-    if (nom === 'Poids' && t.pente !== null && Math.abs(t.pente) > VARIATION_RAPIDE)
-      carte.append(el('p', { classe: 'attention' }, 'Variation rapide. Si elle est involontaire ou inexpliquée, parles-en à un médecin.'));
-  }
-  if (derniere.masse_grasse_pct !== null) carte.append(ligne('Masse grasse', 'estimation de la balance',
-    nb(derniere.poids_kg * derniere.masse_grasse_pct / 100, 1) + ' kg', nb(derniere.masse_grasse_pct, 1) + ' %' + (param('masse_grasse_cible_pct') !== null ? ' (cible ' + nb(param('masse_grasse_cible_pct')) + ' %, en tendance)' : '') + ' · suit surtout le poids'));
-  carte.append(el('details', {}, el('summary', {}, 'Comment c\'est calculé'), el('p', { classe: 'discret' },
-    'Tendance : pente de la droite de régression, par semaine, avec au moins ' + (param('pesees_min_tendance') ?? 4) + ' mesures réparties sur ' + ETENDUE_MIN +
-    ' jours. Stable : moins de ' + nb(SEUIL_STABLE) + ' par semaine. Masse grasse en kg = poids × % de masse grasse ÷ 100. Masse maigre en kg = poids × (1 − % de masse grasse ÷ 100) : un calcul fait sur l\'estimation de la balance, qui suit surtout le poids.')));
-  zone.append(carte);
+  zone.append(carteTaille(), cartePoids(), tuiles());
+  $('calculs').textContent = 'Tendance : pente de la droite de régression, par semaine, avec au moins ' + (param('pesees_min_tendance') ?? 4) +
+    ' mesures réparties sur ' + ETENDUE_MIN + ' jours, dans les ' + (param('fenetre_tendance_jours') ?? 56) + ' derniers jours (sinon ' +
+    (param('fenetre_tendance_large_jours') ?? 112) + '). Stable : moins de ' + nb(SEUIL_STABLE) + ' par semaine. Écart : différence avec la mesure précédente. ' +
+    'Alerte tour de taille = taille × ' + nb(param('ratio_taille_max') ?? 0.5) + '. Masse grasse (kg) = poids × % de masse grasse ÷ 100. ' +
+    'Masse maigre (kg) = poids × (1 − % de masse grasse ÷ 100). Ces deux valeurs sont calculées sur l\'estimation de la balance, qui suit surtout le poids. ' +
+    'Mensurations prises avant le ' + (debutMens() ? dateFr(debutMens()) : '?') + ' : affichées mais non utilisées.';
 }
 
-/* ---------- Graphiques ---------- */
+function carteTaille() {
+  const liste = valides('tour_taille_cm'), der = liste.at(-1), prec = liste.at(-2);
+  const cible = param('tour_taille_cible_cm'), alerte = alerteTaille();
+  const c = el('section', { classe: 'marine', id: 'carte-taille' }, el('div', { classe: 'entete' }, el('h2', {}, 'Tour de taille'), el('span', {}, der ? dateFr(der.date) : '')));
+  if (!der) {
+    c.append(el('div', { classe: 'chiffre' }, el('span', { classe: 'heros' }, '—'), el('span', { classe: 'unite' }, 'cm')),
+      el('p', { classe: 'texte', style: 'margin-top:6px' }, 'À mesurer : au nombril, ventre relâché.' + (avec('tour_taille_cm').length ? ' Les anciennes mesures ne sont pas utilisées.' : '')));
+  } else {
+    const v = der.tour_taille_cm, e = prec ? arrondi(v - prec.tour_taille_cm) : null;
+    c.append(el('div', { classe: 'chiffre' }, el('span', { classe: 'heros' }, nb(v, 1)), el('span', { classe: 'unite' }, 'cm'),
+      e === null ? null : el('span', { classe: 'ecart ' + (e < 0 ? 'favorable' : e > 0 ? 'defavorable' : 'neutre'), title: 'Écart avec le ' + dateFr(prec.date) }, e === 0 ? '= 0 cm' : signe(e) + ' cm')));
+    let p = '';
+    if (cible !== null && v <= cible) p = 'Cible de ' + nb(cible) + ' cm atteinte.';
+    else if (alerte !== null && v >= alerte) p = 'Au-dessus de l\'alerte de ' + nb(alerte) + ' cm.';
+    else if (cible !== null) p = 'Encore ' + nb(arrondi(v - cible)) + ' cm jusqu\'à la cible.';
+    else if (alerte !== null) p = nb(arrondi(alerte - v)) + ' cm sous l\'alerte.';
+    if (p) c.append(el('p', { classe: 'texte', style: 'margin-top:6px' }, p));
+    const t = tendance(liste, 'tour_taille_cm');
+    if (t.pente !== null) c.append(el('p', { classe: 'faible', style: 'margin-top:4px' }, texteTendance(t, 'cm', 'mesure')));
+  }
+  if (cible !== null || alerte !== null) c.append(jauge(der ? der.tour_taille_cm : null, cible, alerte));
+  return c;
+}
+function jauge(v, cible, alerte) {
+  const pts = [cible, alerte, v].filter(x => x !== null);
+  const lo = Math.floor(Math.min(...pts) - 5), hi = Math.ceil(Math.max(...pts) + 2.5), pct = x => (x - lo) / (hi - lo) * 100;
+  const a = cible !== null ? pct(cible) : 0, b = alerte !== null ? pct(alerte) : 100, bord = x => Math.min(90, Math.max(10, x));
+  const j = el('div', { classe: 'jauge', role: 'img', 'aria-label': 'Jauge du tour de taille' + (v !== null ? ' : ' + nb(v, 1) + ' cm' : '') +
+    (cible !== null ? ', cible ' + nb(cible) + ' cm' : '') + (alerte !== null ? ', alerte ' + nb(alerte) + ' cm' : '') });
+  j.append(el('div', { classe: 'barre', style: `background:linear-gradient(90deg,var(--jauge-bas) 0 ${a}%,var(--jauge-milieu) ${a}% ${b}%,var(--jauge-haut) ${b}%)` }));
+  if (cible !== null) j.append(el('div', { classe: 'trait', style: `left:${a}%;background:var(--anis)` }), el('span', { classe: 'etiquette', style: `left:${bord(a)}%;color:var(--anis)` }, 'cible ' + nb(cible)));
+  if (alerte !== null) j.append(el('div', { classe: 'trait', style: `left:${b}%;background:var(--corail)` }), el('span', { classe: 'etiquette', style: `left:${bord(b)}%;color:var(--corail)` }, 'alerte ' + nb(alerte)));
+  if (v !== null) j.append(el('div', { classe: 'curseur', style: `left:${pct(v)}%` }));
+  return j;
+}
+function cartePoids() {
+  const pesees = avec('poids_kg'), der = pesees.at(-1), prec = pesees.at(-2);
+  const bas = param('poids_indicatif_bas_kg'), haut = param('poids_indicatif_haut_kg'), repere = param('poids_repere_kg');
+  const c = el('section', { classe: 'marine', id: 'carte-poids' }, el('div', { classe: 'entete' }, el('h2', {}, 'Poids'),
+    el('span', {}, bas !== null && haut !== null ? 'fourchette ' + nb(bas) + ' – ' + nb(haut) + ' kg' : repere !== null ? 'repère ' + nb(repere) + ' kg' : '')));
+  if (!der) { c.append(el('p', { classe: 'texte', style: 'margin-top:8px' }, 'Aucune pesée enregistrée.')); return c; }
+  const ecart = prec ? jour(der.date) - jour(prec.date) : 0;
+  c.append(el('div', { classe: 'chiffre' }, el('span', { classe: 'poids' }, nb(der.poids_kg, 1)), el('span', { classe: 'unite', style: 'font-size:16px' }, 'kg'),
+    prec ? el('span', { classe: 'droite' }, signe(der.poids_kg - prec.poids_kg) + ' kg ' + (ecart > INTERRUPTION ? 'sur ' + duree(ecart) : 'depuis le ' + dateFr(prec.date).slice(0, 5))) : null));
+  const t = tendance(pesees, 'poids_kg');
+  c.append(el('p', { classe: 'faible', style: 'margin:6px 0 0' }, texteTendance(t, 'kg', 'pesée')));
+  const depuis = jour(aujourdhui()) - jour(der.date), limite = param('alerte_pesee_jours') ?? 21;
+  if (depuis > limite) c.append(el('p', { classe: 'corail mini', style: 'margin-top:6px;font-weight:600' }, 'Pesée à faire : plus de ' + nb(limite) + ' jours.'));
+  if (t.pente !== null && Math.abs(t.pente) > VARIATION_RAPIDE) c.append(el('p', { classe: 'corail mini', style: 'margin-top:6px' }, 'Variation rapide. Si elle est involontaire ou inexpliquée, parles-en à un médecin.'));
+  c.append(el('div', { id: 'graphe-poids' }));
+  return c;
+}
+function tuile(id, nom, valeur, unite, ligne2, classe, point) {
+  return el('div', { classe: 'carte tuile', id }, el('div', { classe: 'nom' }, nom, point ? el('span', { classe: 'point', title: 'du bon côté du repère' }) : null),
+    el('div', { classe: 'valeur' }, valeur, el('small', {}, ' ' + unite)), el('div', { classe: 'ligne2 ' + (classe || '') }, ligne2));
+}
+function tuiles() {
+  const g = el('div', { classe: 'tuiles' });
+  // Flancs
+  const fl = valides('tour_flancs_cm'), f = fl.at(-1), fp = fl.at(-2), fc = param('tour_flancs_cible_cm');
+  if (!f) g.append(tuile('tuile-flancs', 'Tour de flancs', '—', 'cm', 'à mesurer'));
+  else {
+    const e = fp ? arrondi(f.tour_flancs_cm - fp.tour_flancs_cm) : null;
+    g.append(tuile('tuile-flancs', 'Tour de flancs', nb(f.tour_flancs_cm, 1), 'cm',
+      e !== null ? (e === 0 ? '= 0 cm' : signe(e) + ' cm') : fc !== null ? 'cible ' + nb(fc) : 'pas encore de cible',
+      e !== null ? (e < 0 ? 'vert' : e > 0 ? 'rouge' : '') : '', fc !== null && f.tour_flancs_cm <= fc));
+  }
+  // Cou
+  const co = valides('tour_cou_cm').at(-1), max = param('tour_cou_max_cm');
+  if (!co) g.append(tuile('tuile-cou', 'Tour de cou', '—', 'cm', 'à mesurer'));
+  else {
+    const ok = max === null || co.tour_cou_cm < max;
+    g.append(tuile('tuile-cou', 'Tour de cou', nb(co.tour_cou_cm, 1), 'cm', max === null ? dateFr(co.date) : ok ? 'sous l\'alerte de ' + nb(max) : 'alerte de ' + nb(max) + ' atteinte', ok ? 'vert' : 'rouge', max !== null && ok));
+  }
+  // Masse grasse et masse maigre (calculées à partir de l'estimation de la balance)
+  const comp = avec('poids_kg').filter(m => m.masse_grasse_pct !== null), dc = comp.at(-1);
+  const cg = param('masse_grasse_cible_pct'), mini = param('masse_maigre_min_kg');
+  if (!dc) g.append(tuile('tuile-gras', 'Masse grasse', '—', 'kg', 'pas de mesure'), tuile('tuile-maigre', 'Masse maigre', '—', 'kg', 'pas de mesure'));
+  else {
+    const maigres = comp.map(m => ({ date: m.date, masse_maigre_kg: m.poids_kg * (1 - m.masse_grasse_pct / 100) }));
+    const mm = maigres.at(-1).masse_maigre_kg, t = tendance(maigres, 'masse_maigre_kg');
+    g.append(tuile('tuile-gras', 'Masse grasse', nb(dc.poids_kg * dc.masse_grasse_pct / 100, 1), 'kg',
+        nb(dc.masse_grasse_pct, 1) + ' % balance' + (cg !== null ? ' · cible ' + nb(cg) + ' %' : ''), '', cg !== null && dc.masse_grasse_pct <= cg),
+      tuile('tuile-maigre', 'Masse maigre', nb(mm, 1), 'kg',
+        'calculée' + (t.pente !== null ? ' · ' + sens(t.pente) + ' ' + signe(t.pente, 2) + '/sem.' : '') + (mini !== null ? ' · min ' + nb(mini) : ''), '', mini !== null && mm >= mini));
+  }
+  return g;
+}
+
+/* ---------- Graphiques (SVG fait main, couleurs lues dans les variables CSS) ---------- */
+function bornes() {
+  const fin = Math.max(jour(aujourdhui()), jour(donnees.mesures.at(-1).date));
+  const p = PERIODES.find(x => x[0] === affichage.periode);
+  return { debut: p[2] ? fin - p[2] : jour(donnees.mesures[0].date), fin };
+}
 function dessinerGraphiques() {
   const zone = $('graphiques');
-  if ($('accueil').hidden) return;
+  if ($('accueil').hidden || !donnees) return;
   zone.replaceChildren();
-  if (!donnees || !donnees.mesures.length) return;
-  zone.append(el('div', { classe: 'periodes', role: 'group', 'aria-label': 'Période' },
-    ...[['6m', '6 mois', 183], ['2a', '2 ans', 731], ['tout', 'Tout', 0]].map(([c, t]) =>
-      el('button', { 'aria-pressed': String(periode === c), clic: () => { periode = c; dessinerGraphiques(); } }, t))));
-  const fin = Math.max(jour(aujourdhui()), jour(donnees.mesures.at(-1).date));
-  const debut = periode === 'tout' ? jour(donnees.mesures[0].date) : fin - (periode === '6m' ? 183 : 731);
-  const mens = param('mensurations_depuis', 'string') || '';
-  const taille = param('taille_cm'), ratio = param('ratio_taille_max');
-  const points = (champ, f = m => m[champ]) => avec(champ).map(m => ({ j: jour(m.date), v: f(m), date: m.date }));
-  zone.append(
-    graphe('Tour de taille', 'cm', points('tour_taille_cm').map(p => ({ ...p, ancien: p.date < mens })),
-      [ligneRepere(param('tour_taille_cible_cm'), 'cible'), ligneRepere(taille && ratio ? taille * ratio : null, 'alerte')], debut, fin, 'Points gris : mesures antérieures au ' + (mens ? dateFr(mens) : '') + ', non utilisées dans les calculs.'),
-    avec('tour_flancs_cm').length ? graphe('Tour de flancs', 'cm', points('tour_flancs_cm').map(p => ({ ...p, ancien: p.date < mens })), [ligneRepere(param('tour_flancs_cible_cm'), 'cible')], debut, fin) : null,
-    graphe('Poids', 'kg', points('poids_kg'), bandePoids(), debut, fin),
-    graphe('Masse grasse', 'kg', avec('poids_kg').filter(m => m.masse_grasse_pct !== null).map(m => ({ j: jour(m.date), date: m.date, v: m.poids_kg * m.masse_grasse_pct / 100 })), [], debut, fin, 'Estimation de la balance, sensible à l\'hydratation. Une variation isolée ne veut rien dire.'));
+  if (!donnees.mesures.length) return;
+  const { debut, fin } = bornes(), mens = debutMens();
+  const gp = $('graphe-poids');
+  if (gp) {
+    const bas = param('poids_indicatif_bas_kg'), haut = param('poids_indicatif_haut_kg'), repere = param('poids_repere_kg');
+    gp.replaceChildren(graphe('Poids', 'kg', avec('poids_kg').map(m => ({ j: jour(m.date), v: m.poids_kg, date: m.date })),
+      bas !== null && haut !== null ? { bande: [bas, haut] } : { lignes: repere !== null ? [[repere, 'anis']] : [] }, debut, fin));
+  }
+  for (const [cle, nom] of GRAPHES_CHOIX) {
+    if (!affichage.graphes.includes(cle)) continue;
+    const lignes = cle === 'tour_taille_cm' ? [[param('tour_taille_cible_cm'), 'anis', 'cible'], [alerteTaille(), 'corail', 'alerte']]
+      : cle === 'tour_flancs_cm' ? [[param('tour_flancs_cible_cm'), 'anis', 'cible']] : [];
+    const actives = lignes.filter(l => l[0] !== null);
+    const carte = el('section', { classe: 'marine', 'data-graphe': cle }, el('div', { classe: 'entete' }, el('h2', {}, nom),
+      el('span', {}, ...actives.flatMap((l, i) => [i ? ' · ' : '', el('span', { style: 'color:var(--' + l[1] + ')' }, l[2] + ' ' + nb(l[0]))]))));
+    const pts = avec(cle).map(m => ({ j: jour(m.date), v: m[cle], date: m.date, ancien: m.date < mens }));
+    if (!pts.length) carte.append(el('p', { classe: 'faible', style: 'margin-top:8px' }, 'Aucune mesure pour l\'instant.'));
+    else {
+      carte.append(graphe(nom, 'cm', pts, { lignes: actives }, debut, fin));
+      if (pts.some(p => p.ancien && p.j >= debut)) carte.append(el('p', { classe: 'faible', style: 'margin-top:6px' }, 'Points gris : mesures d\'avant le ' + dateFr(mens) + ', non utilisées.'));
+    }
+    zone.append(carte);
+  }
 }
-const ligneRepere = (v, texte) => v === null ? null : { v, texte };
-function bandePoids() {
-  const bas = param('poids_indicatif_bas_kg'), haut = param('poids_indicatif_haut_kg');
-  return bas !== null && haut !== null ? [{ bas, haut, texte: 'repère ' + nb(bas) + '–' + nb(haut) }] : [ligneRepere(param('poids_repere_kg'), 'repère')];
-}
-function graphe(titre, unite, tous, reperes0, debut, fin, note) {
-  const seuils = reperes0.filter(Boolean);
+function graphe(titre, unite, tous, reperes, debut, fin) {
   const pts = tous.filter(p => p.j >= debut && p.j <= fin);
-  const carte = el('div', { classe: 'carte' }, el('h2', {}, titre, el('span', { classe: 'discret' }, ' ' + unite)));
-  if (!pts.length) { carte.append(el('p', { classe: 'discret', style: 'margin-top:8px' }, 'Aucune mesure sur cette période.')); return carte; }
-  const L = Math.max(280, Math.min(660, ($('graphiques').clientWidth || 343) - 34)), H = 200, g = 34, d = 10, h = 14, b = 24;
-  const vals = pts.map(p => p.v).concat(...seuils.map(r => 'v' in r ? [r.v] : [r.bas, r.haut]));
+  if (!pts.length) return el('p', { classe: 'faible', style: 'margin-top:10px' }, 'Aucune mesure sur cette période.');
+  const L = Math.max(260, Math.min(440, ($('resume').clientWidth || 335) - 32)), H = 170, g = 30, d = 6, h = 8, b = 22;
+  const lignes = reperes.lignes || [], bande = reperes.bande;
+  const vals = pts.map(p => p.v).concat(lignes.map(l => l[0]), bande || []);
   let min = Math.min(...vals), max = Math.max(...vals);
   const pas = [0.5, 1, 2, 5, 10, 20].find(p => (max - min || 1) / p <= 4.5) || 50;
   min = Math.floor((min - pas * .15) / pas) * pas; max = Math.ceil((max + pas * .15) / pas) * pas;
-  const marge = Math.max(1, (fin - debut) * .01);
+  const marge = Math.max(1, (fin - debut) * .015);
   const X = j => g + (j - debut + marge) / (fin - debut + 2 * marge) * (L - g - d), Y = v => h + (max - v) / (max - min) * (H - h - b);
   const s = svg('svg', { viewBox: `0 0 ${L} ${H}`, role: 'img', 'aria-label': `${titre} : ${pts.length} mesures, dernière ${nb(pts.at(-1).v, 1)} ${unite} le ${dateFr(pts.at(-1).date)}. Détail dans l'historique.` });
-  // interruptions : bande neutre, courbe coupée
+  if (bande) s.append(svg('rect', { x: g, y: Y(bande[1]), width: L - g - d, height: Math.max(2, Y(bande[0]) - Y(bande[1])), fill: 'var(--g-fourchette)' }));
+  for (let v = min; v <= max + 1e-9; v += pas) s.append(svg('line', { x1: g, x2: L - d, y1: Y(v), y2: Y(v), stroke: 'var(--g-grille)', 'stroke-width': 1 }),
+    svg('text', { x: g - 6, y: Y(v) + 4, 'text-anchor': 'end' }, nb(v)));
+  // Zones sans pesée : plus de INTERRUPTION jours entre deux mesures suivies, ou depuis la dernière.
   const suivis = pts.filter(p => !p.ancien), ancres = suivis.length ? suivis.map(p => p.j).concat(fin) : [];
   for (let i = 1; i < ancres.length; i++) if (ancres[i] - ancres[i - 1] > INTERRUPTION) {
-    const x1 = X(ancres[i - 1]) + 5, x2 = X(ancres[i]) - (i === ancres.length - 1 ? 0 : 5);
-    if (x2 > x1) s.append(svg('rect', { x: x1, y: h, width: x2 - x1, height: H - h - b, fill: 'var(--zone)' }));
+    const x1 = X(ancres[i - 1]) + 4, x2 = X(ancres[i]) - (i === ancres.length - 1 ? 0 : 4);
+    if (x2 - x1 < 3) continue;
+    s.append(svg('rect', { x: x1, y: h, width: x2 - x1, height: H - h - b, fill: 'var(--g-vide)', rx: 3 }));
+    if (x2 - x1 > 58) s.append(svg('text', { x: (x1 + x2) / 2, y: h + (H - h - b) / 2 + 4, 'text-anchor': 'middle' }, 'sans pesée'));
   }
-  for (let v = min; v <= max + 1e-9; v += pas) s.append(svg('line', { x1: g, x2: L - d, y1: Y(v), y2: Y(v), stroke: 'var(--trait)' }),
-    svg('text', { x: g - 6, y: Y(v) + 4, 'text-anchor': 'end' }, nb(v)));
-  // axe du temps : proportionnel aux dates
-  const a1 = +isoJour(debut).slice(0, 4), a2 = +isoJour(fin).slice(0, 4), reperes = [];
-  if (fin - debut > 500) { for (let a = a1; a <= a2; a++) reperes.push([a + '-01-01', String(a)]); }
+  for (const [v, couleur] of lignes) s.append(svg('line', { x1: g, x2: L - d, y1: Y(v), y2: Y(v), stroke: `var(--${couleur})`, 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
+  // Axe du temps : proportionnel aux dates
+  const a1 = +isoJour(debut).slice(0, 4), a2 = +isoJour(fin).slice(0, 4), reps = [];
+  if (fin - debut > 500) { for (let a = a1; a <= a2; a++) reps.push([a + '-01-01', String(a)]); }
   else for (let a = a1; a <= a2; a++) for (let m = 0; m < 12; m += fin - debut > 250 ? 2 : 1)
-    reperes.push([`${a}-${String(m + 1).padStart(2, '0')}-01`, ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][m]]);
+    reps.push([`${a}-${String(m + 1).padStart(2, '0')}-01`, ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][m]]);
   let dernierX = -99;
-  for (const [iso, t] of reperes) { const j = jour(iso); if (j < debut - marge || j > fin) continue; const x = X(j);
-    if (x - dernierX < 38 || x > L - 14) continue; dernierX = x;
-    s.append(svg('line', { x1: x, x2: x, y1: H - b, y2: H - b + 4, stroke: 'var(--encre2)' }), svg('text', { x: Math.max(x, g), y: H - 6, 'text-anchor': 'middle' }, t)); }
-  for (const r of seuils) {
-    const y = 'v' in r ? Y(r.v) : Y(r.haut);
-    if ('v' in r) s.append(svg('line', { x1: g, x2: L - d, y1: y, y2: y, stroke: 'var(--encre2)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
-    else s.append(svg('rect', { x: g, width: L - d - g, y, height: Math.max(2, Y(r.bas) - y), fill: 'var(--serie)', 'fill-opacity': .13 }));
-  }
-  const pointilles = seuils.filter(r => 'v' in r).map(r => r.texte + ' ' + nb(r.v) + ' ' + unite), bandes = seuils.filter(r => !('v' in r));
-  const legende = [pointilles.length ? 'Pointillés : ' + pointilles.join(', ') + '.' : '', ...bandes.map(r => 'Bande bleue : ' + r.texte + ' ' + unite + '.')].filter(Boolean).join(' ');
+  for (const [iso, t] of reps) { const x = X(jour(iso)); if (jour(iso) < debut - 45 || x - dernierX < 36 || x > L - 16) continue; dernierX = x;
+    s.append(svg('text', { x: Math.max(x, g + 2), y: H - 5 }, t)); }
   let chemin = '';
-  pts.forEach((p, i) => { const q = pts[i - 1]; const lie = q && p.j - q.j <= INTERRUPTION && !q.ancien === !p.ancien && !p.ancien; chemin += (lie ? 'L' : 'M') + X(p.j).toFixed(1) + ' ' + Y(p.v).toFixed(1); });
-  s.append(svg('path', { d: chemin, fill: 'none', stroke: 'var(--serie)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
-  pts.forEach(p => s.append(svg('circle', { cx: X(p.j), cy: Y(p.v), r: pts.length > 30 ? 3.5 : 4.5, fill: p.ancien ? 'var(--ancien)' : 'var(--serie)', stroke: 'var(--carte)', 'stroke-width': 1.5 })));
-  const viseur = svg('circle', { r: 7, fill: 'none', stroke: 'var(--encre)', 'stroke-width': 2, visibility: 'hidden' });
+  pts.forEach((p, i) => { const q = pts[i - 1]; const lie = q && p.j - q.j <= INTERRUPTION && !q.ancien && !p.ancien; if (!p.ancien) chemin += (lie ? 'L' : 'M') + X(p.j).toFixed(1) + ' ' + Y(p.v).toFixed(1); });
+  s.append(svg('path', { d: chemin, fill: 'none', stroke: 'var(--anis)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+  pts.forEach(p => s.append(svg('circle', { cx: X(p.j), cy: Y(p.v), r: 2.4, fill: p.ancien ? 'var(--g-ancien)' : 'var(--anis)' })));
+  const der = pts.at(-1);
+  if (!der.ancien) s.append(svg('circle', { cx: X(der.j), cy: Y(der.v), r: 5, fill: 'var(--anis)', stroke: 'var(--carte-marine)', 'stroke-width': 2 }));
+  const viseur = svg('circle', { r: 7, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 2, visibility: 'hidden' });
   s.append(viseur);
   const bulle = el('div', { classe: 'bulle', hidden: true }), boite = el('div', { classe: 'graphe' }, s, bulle);
   const montrer = e => {
@@ -521,37 +697,33 @@ function graphe(titre, unite, tous, reperes0, debut, fin, note) {
     const p = pts.reduce((m, q) => Math.abs(X(q.j) - x) < Math.abs(X(m.j) - x) ? q : m);
     viseur.setAttribute('cx', X(p.j)); viseur.setAttribute('cy', Y(p.v)); viseur.setAttribute('visibility', 'visible');
     bulle.hidden = false; bulle.textContent = dateFr(p.date) + ' · ' + nb(p.v, 1) + ' ' + unite;
-    const l = bulle.offsetWidth / 2, px = X(p.j) / L * r.width;
+    const l = bulle.offsetWidth / 2, px = X(p.j) / L * r.width, py = Y(p.v) / H * r.height;
     bulle.style.left = Math.min(Math.max(px, l), r.width - l) + 'px';
-    bulle.style.top = (Y(p.v) / H * r.height > 60 ? Y(p.v) / H * r.height - 44 : Y(p.v) / H * r.height + 14) + 'px';
+    bulle.style.top = (py > 50 ? py - 40 : py + 14) + 'px';
   };
   const cacher = () => { bulle.hidden = true; viseur.setAttribute('visibility', 'hidden'); };
   boite.addEventListener('pointermove', montrer); boite.addEventListener('pointerdown', montrer);
   boite.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cacher(); });
-  carte.append(boite);
-  if (legende) carte.append(el('p', { classe: 'discret' }, legende));
-  if (ancres.some((j, i) => i && j - ancres[i - 1] > INTERRUPTION))
-    carte.append(el('p', { classe: 'discret' }, 'Zones grisées : plus de ' + INTERRUPTION + ' jours sans mesure.'));
-  if (note && (titre !== 'Tour de taille' || pts.some(p => p.ancien))) carte.append(el('p', { classe: 'discret' }, note));
-  return carte;
+  return boite;
 }
 
 /* ---------- Saisie ---------- */
 function construireFormulaire() {
-  $('champs-balance').append(el('div', { classe: 'champ date' }, el('label', { for: 'date' }, 'Date'), el('input', { id: 'date', type: 'date', min: '2000-01-01', required: true })));
   for (const [zone, liste] of [['champs-balance', BALANCE], ['champs-corps', CORPS]])
-    for (const [cle, nom, unite, aide, methode] of liste) $(zone).append(el('div', { classe: 'champ' },
-      el('label', { for: cle }, nom + ' (' + unite + ')', el('span', { classe: 'discret', id: 'indice-' + cle }, aide || '')),
-      el('input', { id: cle, type: 'text', inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'next', maxlength: 8,
-        'aria-describedby': 'indice-' + cle + (methode ? ' methode-' + cle : '') }),
-      methode ? el('p', { classe: 'discret', id: 'methode-' + cle, style: 'grid-column:1/-1' }, 'Méthode : ' + methode) : null));
+    for (const [cle, nom, unite] of liste) $(zone).append(el('div', { classe: 'bloc' }, el('label', { for: cle }, nom),
+      el('span', { classe: 'boite' }, el('input', { id: cle, type: 'text', inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'next', maxlength: 8 }),
+        el('span', { classe: 'u' }, unite))));
+  $('methodes').textContent = METHODES;
 }
+/** Valeur précédente affichée en grisé dans chaque champ. */
 function indices() {
-  for (const [cle, , , aide] of CHAMPS) {
+  for (const [cle] of CHAMPS) {
     const p = donnees && avec(cle).filter(m => !edition || m.date < edition.date).at(-1);
-    $('indice-' + cle).textContent = [aide, p ? 'préc. ' + nb(p[cle]) : ''].filter(Boolean).join(' · ');
+    $(cle).placeholder = p ? nb(p[cle]) : '';
   }
+  indiceDate();
 }
+function indiceDate() { $('date-indice').textContent = $('date').value === aujourdhui() ? 'aujourd\'hui, à jeun' : ''; }
 function viderFormulaire() {
   edition = null; idNouvelle = null;
   for (const [cle] of CHAMPS) $(cle).value = '';
@@ -559,8 +731,9 @@ function viderFormulaire() {
   fautes([]); modeFormulaire();
 }
 function modeFormulaire() {
-  $('titre-saisie').textContent = edition ? 'Corriger la mesure du ' + dateFr(edition.date) : 'Nouvelle mesure';
   $('annuler').hidden = !edition;
+  $('annuler').parentElement.hidden = !edition;
+  indiceDate(); bandeau();
 }
 function lireFormulaire() {
   const m = { date: $('date').value, commentaire: $('commentaire').value.trim() || null };
@@ -575,9 +748,9 @@ function lireFormulaire() {
   return { m, problemes };
 }
 function fautes(liste) {
-  document.querySelectorAll('.faute').forEach(n => n.remove());
-  document.querySelectorAll('[aria-invalid]').forEach(n => n.removeAttribute('aria-invalid'));
-  for (const f of liste) { const c = $(f.champ); if (!c) continue; c.setAttribute('aria-invalid', 'true'); c.parentElement.append(el('div', { classe: 'faute' }, f.message)); }
+  $('formulaire').querySelectorAll('.faute').forEach(n => n.remove());
+  $('formulaire').querySelectorAll('[aria-invalid]').forEach(n => n.removeAttribute('aria-invalid'));
+  for (const f of liste) { const c = $(f.champ); if (!c) continue; c.setAttribute('aria-invalid', 'true'); c.closest('.bloc').append(el('div', { classe: 'faute' }, f.message)); }
   const c = liste.length && $(liste[0].champ);
   if (c) { c.focus(); c.scrollIntoView({ block: 'center' }); }
 }
@@ -630,7 +803,7 @@ async function enregistrer(e) {
     }
     reussite(r.mesure);
   } finally {
-    enCours = false; bouton.disabled = false; bouton.textContent = 'Enregistrer';
+    enCours = false; bouton.disabled = false; bouton.textContent = 'Enregistrer la mesure';
     document.querySelectorAll('#formulaire input, #formulaire textarea').forEach(c => { c.readOnly = false; });
   }
 }
@@ -660,23 +833,79 @@ async function echec(r, m) {
 }
 
 /* ---------- Historique ---------- */
+const FILTRES = [['tout', 'Tout'], ['mens', 'Mensurations'], ['com', 'Commentées']];
 function afficherHistorique() {
-  const zone = $('historique');
+  $('filtre').replaceChildren(...FILTRES.map(([c, t]) => el('button', { 'aria-pressed': String(filtre === c), clic: () => { filtre = c; afficherHistorique(); } }, t)));
+  const zone = $('liste');
   const ouvertes = new Set([...zone.querySelectorAll('details[open]')].map(d => d.dataset.id));
   zone.replaceChildren();
   if (!donnees) return;
-  zone.append(el('p', { classe: 'discret' }, nb(donnees.mesures.length) + ' mesures. Touche une ligne pour le détail.'));
-  let annee = '';
-  for (const m of [...donnees.mesures].reverse()) {
-    if (m.date.slice(0, 4) !== annee) { annee = m.date.slice(0, 4); zone.append(el('h2', { classe: 'annee' }, annee)); }
-    const apercu = [m.poids_kg !== null ? nb(m.poids_kg, 1) + ' kg' : null, m.tour_taille_cm !== null ? 'taille ' + nb(m.tour_taille_cm, 1) + ' cm' : null].filter(Boolean).join(' · ') || 'détail';
-    const d = el('details', { classe: 'mesure', 'data-id': m.id, open: ouvertes.has(m.id) }, el('summary', {}, el('span', {}, dateFr(m.date)), el('strong', {}, apercu)));
-    const corps = el('div', { classe: 'corps' });
-    for (const [cle, nom, unite] of CHAMPS) if (m[cle] !== null) corps.append(el('div', { classe: 'ligne' }, el('span', {}, nom), el('span', {}, nb(m[cle]) + ' ' + unite)));
-    if (m.commentaire) corps.append(el('div', { classe: 'ligne' }, el('span', {}, 'Commentaire'), el('span', {}, m.commentaire)));
-    corps.append(el('div', { classe: 'boutons' }, el('button', { classe: 'secondaire', clic: () => demanderCorrection(m) }, 'Corriger'),
-      el('button', { classe: 'secondaire rouge', clic: e => supprimer(m, e.currentTarget) }, 'Supprimer')));
-    d.append(corps); zone.append(d);
+  const toutes = donnees.mesures, mens = debutMens();
+  // Précédents : pesée précédente, mensuration précédente comparable (même méthode), mesure précédente.
+  const precedent = {}, avant = {};
+  toutes.forEach((m, i) => {
+    avant[m.id] = toutes[i - 1] || null;
+    precedent[m.id] = {};
+    for (const [cle] of CHAMPS) {
+      for (let k = i - 1; k >= 0; k--) if (toutes[k][cle] !== null && (cle === 'poids_kg' || !CORPS.some(c => c[0] === cle) || toutes[k].date >= mens)) { precedent[m.id][cle] = toutes[k]; break; }
+    }
+  });
+  const liste = toutes.filter(m => filtre === 'tout' || (filtre === 'mens' ? CORPS.some(([c]) => m[c] !== null) : !!m.commentaire)).reverse();
+  if (!liste.length) { zone.append(el('p', { classe: 'discret' }, 'Aucune mesure dans ce filtre.')); return; }
+  let groupe = null, cle = '';
+  for (const m of liste) {
+    if (!groupe || m.date.slice(0, 7) !== cle) {
+      cle = m.date.slice(0, 7);
+      groupe = el('div', { classe: 'carte' });
+      zone.append(el('section', { classe: 'groupe' }, el('h2', {}, moisAnnee(m.date)), groupe));
+    }
+    groupe.append(ligneHistorique(m, precedent[m.id], mens, ouvertes.has(m.id)));
+    const a = avant[m.id], ecart = a ? jour(m.date) - jour(a.date) : 0;
+    if (a && ecart > INTERRUPTION) {
+      zone.append(el('div', { classe: 'coupure', role: 'separator' }, el('span'), duree(ecart) + ' sans pesée', el('span')));
+      groupe = null;
+    }
+  }
+}
+function ligneHistorique(m, prec, mens, ouverte) {
+  const infos = el('span', { classe: 'infos' });
+  for (const [cle, , , court] of CORPS) {
+    if (m[cle] === null) continue;
+    const p = prec[cle], colore = (cle === 'tour_taille_cm' || cle === 'tour_flancs_cm') && m.date >= mens && p;
+    if (colore) { const e = arrondi(m[cle] - p[cle]); infos.append(el('span', { classe: 'pastille ' + (e < 0 ? 'v' : e > 0 ? 'r' : ''), title: nb(m[cle], 1) + ' cm' }, court + ' ' + (e === 0 ? '=' : signe(e)))); }
+    else infos.append(el('span', {}, court + ' ' + nb(m[cle], 1)));
+  }
+  if (m.commentaire) infos.append(el('span', { classe: 'com' }, '« ' + m.commentaire + ' »'));
+  const pp = prec.poids_kg, ecart = pp ? jour(m.date) - jour(pp.date) : 0;
+  const kg = m.poids_kg === null ? el('span', { classe: 'kg' }) : el('span', { classe: 'kg' }, el('b', {}, nb(m.poids_kg, 1), el('small', {}, ' kg')),
+    pp ? el('span', {}, signe(m.poids_kg - pp.poids_kg) + (ecart > INTERRUPTION ? ' sur ' + duree(ecart) : '')) : null);
+  const d = el('details', { classe: 'mesure', 'data-id': m.id, open: ouverte },
+    el('summary', {}, el('span', { classe: 'gauche' }, el('span', { classe: 'date' }, dateFr(m.date)), infos.childNodes.length ? infos : null), kg,
+      svg('svg', { class: 'chevron', viewBox: '0 0 24 24', fill: 'none', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })));
+  d.querySelector('.chevron').append(svg('path', { d: 'M9 6l6 6-6 6' }));
+  const corps = el('div', { classe: 'corps' });
+  for (const [cle, nom, unite] of CHAMPS) if (m[cle] !== null) corps.append(el('div', { classe: 'l' }, el('span', {}, nom), el('span', {}, nb(m[cle]) + ' ' + unite)));
+  if (m.commentaire) corps.append(el('div', { classe: 'l' }, el('span', {}, 'Commentaire'), el('span', {}, m.commentaire)));
+  corps.append(el('div', { classe: 'boutons' }, el('button', { classe: 'secondaire', clic: () => demanderCorrection(m) }, 'Corriger'),
+    el('button', { classe: 'secondaire alerte', clic: e => supprimer(m, e.currentTarget) }, 'Supprimer')));
+  d.append(corps);
+  return d;
+}
+async function supprimer(m, bouton) {
+  if (enCours) return;
+  if (!await confirmer('Supprimer cette mesure ?', ['Mesure du ' + dateFr(m.date) + (m.poids_kg !== null ? ', ' + nb(m.poids_kg, 1) + ' kg' : ''), 'Elle disparaîtra de l\'application. La ligne reste dans le Sheet, marquée comme supprimée.'], 'Supprimer')) return;
+  enCours = true; bouton.disabled = true; bouton.textContent = 'Suppression…';
+  const r = await appeler({ action: 'supprimer', id: m.id, version: m.version, confirme: true });
+  enCours = false; bouton.disabled = false; bouton.textContent = 'Supprimer';
+  scrollTo(0, 0);
+  if (r.ok) {
+    if (edition?.id === m.id) { viderFormulaire(); ecrireCle(CLES.brouillon, null); }
+    if (donnees) { donnees.mesures = donnees.mesures.filter(x => x.id !== m.id); retenir(); afficher(); }
+    message('✓ Mesure du ' + dateFr(m.date) + ' supprimée.', 'succes');
+  } else if (r.code === 'acces') { deconnecter(false); message(r.message, 'erreur'); }
+  else {
+    if (r.code === 'conflit') await actualiser();
+    message((r.code === 'reseau' ? 'Suppression non confirmée. ' : 'Non supprimée. ') + r.message, 'erreur', r.code === 'reseau' ? ['Tu peux réessayer sans risque.'] : r.details);
   }
 }
 async function demanderCorrection(m) {
@@ -703,22 +932,6 @@ async function supprimer(m, bouton) {
   }
 }
 
-/* ---------- Démarrage ---------- */
-$('connexion').addEventListener('submit', async e => {
-  e.preventDefault();
-  const url = $('url').value.trim(), bouton = e.target.querySelector('button');
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) return message('URL attendue : https://script.google.com/macros/s/…/exec', 'erreur');
-  acces = { url, phrase: $('phrase').value, memoriser: $('memoriser').checked };
-  bouton.disabled = true; bouton.textContent = 'Connexion…';
-  const ok = await actualiser();
-  bouton.disabled = false; bouton.textContent = 'Se connecter';
-  if (!ok) { acces = null; return; }
-  if (acces.memoriser) ecrireCle(CLES.acces, acces);
-  $('phrase').value = '';
-  ouvrir();
-});
-$('reglages-bouton').addEventListener('click', () => { afficherDiagnostic(); remplirObjectifs(); $('reglages').showModal(); });
-
 /* ---------- Objectifs (Réglages) ---------- */
 let objectifsLus = null;   // valeurs du Sheet au moment du préremplissage
 const texteValeur = v => v === null || v === undefined ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v);
@@ -731,18 +944,18 @@ function remplirObjectifs() {
   $('objectifs-champs').replaceChildren(...OBJECTIFS.map(([cle, nom, unite, facultatif]) => {
     const v = donnees.parametres[cle];
     objectifsLus[cle] = v === undefined ? null : v;
-    return el('div', { classe: 'champ' }, el('label', { for: 'obj-' + cle }, nom + ' (' + unite + ')', el('span', { classe: 'discret' }, facultatif ? 'facultatif' : '')),
-      el('input', { id: 'obj-' + cle, 'data-cle': cle, type: 'text', inputmode: 'decimal', autocomplete: 'off', maxlength: 8, value: texteValeur(v) }));
+    return el('div', { classe: 'bloc' }, el('label', { for: 'obj-' + cle }, nom + (facultatif ? ' (facultatif)' : '')),
+      el('span', { classe: 'boite' }, el('input', { id: 'obj-' + cle, 'data-cle': cle, type: 'text', inputmode: 'decimal', autocomplete: 'off', maxlength: 8, value: texteValeur(v) }), el('span', { classe: 'u' }, unite)));
   }));
   const api = diag.lecture?.version ?? null;
   const possible = api !== null && api >= API_OBJECTIFS;
   $('objectifs-enregistrer').disabled = !possible;
-  if (!possible) $('objectifs-etat').append(el('p', { classe: 'attention', style: 'margin-top:8px' }, 'Script à mettre à jour (version ' + (api ?? '?') + ', ' + API_OBJECTIFS + ' requise) pour modifier les objectifs.'));
+  if (!possible) $('objectifs-etat').append(el('p', { classe: 'rouge mini', style: 'margin-top:8px' }, 'Script à mettre à jour (version ' + (api ?? '?') + ', ' + API_OBJECTIFS + ' requise) pour modifier les objectifs.'));
 }
 function fautesObjectifs(liste) {
   $('objectifs').querySelectorAll('.faute').forEach(n => n.remove());
   $('objectifs').querySelectorAll('[aria-invalid]').forEach(n => n.removeAttribute('aria-invalid'));
-  for (const f of liste) { const c = $('obj-' + f.champ); if (c) { c.setAttribute('aria-invalid', 'true'); c.parentElement.append(el('div', { classe: 'faute' }, f.message)); } }
+  for (const f of liste) { const c = $('obj-' + f.champ); if (c) { c.setAttribute('aria-invalid', 'true'); c.closest('.bloc').append(el('div', { classe: 'faute' }, f.message)); } }
 }
 $('objectifs').addEventListener('submit', async e => {
   e.preventDefault();
@@ -782,19 +995,61 @@ $('objectifs').addEventListener('submit', async e => {
     bouton.disabled = !(diag.lecture?.version >= API_OBJECTIFS);
   }
 });
+/* ---------- Réglages ---------- */
+function sauverAffichage() { try { localStorage.setItem(CLES.affichage, JSON.stringify(affichage)); } catch { /* stockage indisponible */ } }
+function remplirReglages() {
+  $('choix-graphes').replaceChildren(...GRAPHES_CHOIX.map(([cle, nom]) => {
+    const c = el('input', { type: 'checkbox', id: 'choix-' + cle, checked: affichage.graphes.includes(cle) });
+    c.addEventListener('change', () => {
+      affichage.graphes = GRAPHES_CHOIX.map(g => g[0]).filter(k => $('choix-' + k).checked);
+      sauverAffichage(); dessinerGraphiques();
+    });
+    return el('label', { classe: 'case' }, c, el('span', {}, nom));
+  }));
+  $('choix-periode').replaceChildren(...PERIODES.map(([c, t]) => el('button', { type: 'button', 'aria-pressed': String(affichage.periode === c),
+    clic: () => { affichage.periode = c; sauverAffichage(); remplirReglages(); dessinerGraphiques(); } }, t)));
+}
+function vueReglages(objectifs) {
+  $('vue-principale').hidden = objectifs; $('vue-objectifs').hidden = !objectifs;
+  if (objectifs) remplirObjectifs();
+  $('reglages').scrollTop = 0;
+}
+$('reglages-bouton').addEventListener('click', () => { afficherDiagnostic(); remplirReglages(); vueReglages(false); $('reglages').showModal(); });
+$('ouvrir-objectifs').addEventListener('click', () => vueReglages(true));
+$('retour-reglages').addEventListener('click', () => vueReglages(false));
 $('reglages-fermer').addEventListener('click', () => $('reglages').close());
 $('deconnecter').addEventListener('click', async () => {
   if (enCours) return;
   $('reglages').close();
   if (await confirmer('Se déconnecter ?', ['L\'URL, la phrase et les données gardées sur cet appareil seront effacées.', 'Tes mesures restent dans le Sheet.'], 'Déconnexion')) { deconnecter(); message(''); }
 });
-$('navigation').addEventListener('click', e => { const p = e.target.dataset.page; if (p) { message(''); aller(p); } });
+$('actualiser').addEventListener('click', async () => {
+  if (enCours || $('actualiser').classList.contains('tourne')) return;
+  $('actualiser').classList.add('tourne');
+  try { await actualiser(); } finally { $('actualiser').classList.remove('tourne'); }
+});
+
+/* ---------- Démarrage ---------- */
+$('connexion').addEventListener('submit', async e => {
+  e.preventDefault();
+  const url = $('url').value.trim(), bouton = e.target.querySelector('button.principal');
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) return message('URL attendue : https://script.google.com/macros/s/…/exec', 'erreur');
+  acces = { url, phrase: $('phrase').value, memoriser: $('memoriser').checked };
+  bouton.disabled = true; bouton.textContent = 'Connexion…';
+  const ok = await actualiser();
+  bouton.disabled = false; bouton.textContent = 'Se connecter';
+  if (!ok) { acces = null; bandeau(); return; }
+  if (acces.memoriser) ecrireCle(CLES.acces, acces);
+  $('phrase').value = '';
+  ouvrir();
+});
+$('navigation').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) { message(''); aller(b.dataset.page); } });
 $('formulaire').addEventListener('submit', enregistrer);
-$('formulaire').addEventListener('input', sauverBrouillon);
+$('formulaire').addEventListener('input', () => { sauverBrouillon(); indiceDate(); });
 $('formulaire').addEventListener('keydown', e => {   // Entrée passe au champ suivant
   if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
   e.preventDefault();
-  const c = [...$('formulaire').querySelectorAll('input, textarea, #enregistrer')]; c[c.indexOf(e.target) + 1].focus();
+  const c = [...$('formulaire').querySelectorAll('input, #enregistrer')]; c[c.indexOf(e.target) + 1].focus();
 });
 $('annuler').addEventListener('click', () => { if (enCours) return; viderFormulaire(); ecrireCle(CLES.brouillon, null); indices(); message(''); aller('historique'); });
 let largeur = innerWidth;
@@ -812,7 +1067,7 @@ construireFormulaire();
 afficherDiagnostic();
 acces = lireCle(CLES.acces);
 if (acces?.url && acces?.phrase) { donnees = lireCle(CLES.copie); if (donnees?.mesures) normaliser(donnees.mesures); else donnees = null; ouvrir(); actualiser(); }
-else { acces = null; viderFormulaire(); $('connexion').hidden = false; }
+else { acces = null; viderFormulaire(); bandeau(); $('connexion').hidden = false; }
 </script>
 </body>
 </html>
