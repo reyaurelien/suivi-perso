@@ -12,8 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Santé">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#0F2740" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F2740" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#993C1D">  <!-- même valeur que --app -->
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1">
 <link rel="manifest" href="manifest.json?v=1">
@@ -24,9 +23,10 @@
 @font-face { font-family: 'Space Grotesk'; src: url('space-grotesk.woff2') format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap; }
 /* Design « Contrasté sobre » (claude/DESIGN.md). Toutes les couleurs passent par ces variables. */
 :root {
+  --app: #993C1D; --app-actif: #993C1D; --tab-h: 64px; --surface: #FFFFFF;   /* convention commune : couleur de l'appli (registre) */
   --marine: #0F2740; --carte-marine: #0F2740; --filet: transparent;
   --fond: #EEF2F6; --carte: #FFFFFF; --bord: #DCE3EA; --sep: #E3E9EF;
-  --texte: #10233A; --texte2: #4F657B; --sur-marine: #D5E1EC; --sur-marine2: #A9BFD3; --onglet-inactif: #A9BFD3;
+  --texte: #10233A; --texte2: #4F657B; --sur-marine: #D5E1EC; --sur-marine2: #A9BFD3;
   --champ: #FFFFFF; --champ-bord: #CBD5DF; --placeholder: #76889A; --lien: #1F5A8E;
   --bouton-fond: #0F2740; --bouton-texte: #FFFFFF;
   --seg-fond: #DCE3EA; --seg-bord: transparent; --seg-actif: #FFFFFF; --seg-actif-texte: #0F2740; --seg-inactif: #2A3F55;
@@ -38,9 +38,10 @@
   --chevron: #7A8CA0;
 }
 @media (prefers-color-scheme: dark) { :root {
+  --surface: #0F2034; --app-actif: #E8896A;   /* terracotta éclairci : #993C1D n'a que 2,4:1 sur ce fond */
   --carte-marine: #13304D; --filet: #1E3A57;
   --fond: #071220; --carte: #0F2034; --bord: #1E3A57; --sep: #1E3A57;
-  --texte: #EAF0F6; --texte2: #9FB3C8; --onglet-inactif: #8FA6BD;
+  --texte: #EAF0F6; --texte2: #9FB3C8;
   --champ: #0F2034; --champ-bord: #2A4663; --placeholder: #7F95AB; --lien: #8DB8E2;
   --bouton-fond: #DCE6F0; --bouton-texte: #0F2740;
   --seg-fond: #0F2034; --seg-bord: #1E3A57; --seg-actif: #2A4663; --seg-actif-texte: #FFFFFF; --seg-inactif: #B7C7D8;
@@ -59,18 +60,20 @@ h1, h2, h3, p { margin: 0; }
 .discret { color: var(--texte2); font-size: 13px; }
 .mini { font-size: 13px; }
 /* Bandeau */
-header { background: var(--marine); color: #FFFFFF; border-bottom: 1px solid var(--filet);
-  padding: calc(14px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 14px calc(20px + env(safe-area-inset-left)); }
-.bandeau { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 480px; margin: auto; }
-h1 { font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
-#sous-titre { margin-top: 3px; font-size: 13px; color: var(--sur-marine2); }
-.icones { display: flex; margin-right: -10px; flex: none; }
-.icone { width: 44px; height: 44px; display: grid; place-items: center; color: #FFFFFF; border-radius: 12px; }
-.icone svg { width: 22px; height: 22px; }
+/* Structure commune (convention) : bandeau collant à la couleur de l'appli, menu fixe en bas. */
+.appbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) calc(8px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left)); background: var(--app); color: #fff; }
+.appbar h1 { margin: 0; font-size: 18px; font-weight: 600; color: #fff; }
+.appbar button { color: #fff; background: none; border: 0; width: 44px; height: 44px; }
+.icones { display: flex; flex: none; }
+#info-page { font-size: 13px; color: var(--texte2); margin: -4px 0 12px; }
+#info-page:empty { display: none; }
+.appbar button { display: grid; place-items: center; border-radius: 12px; }
+.appbar button svg { width: 22px; height: 22px; }
 .tourne svg { animation: tour 1s linear infinite; }
 @keyframes tour { to { transform: rotate(360deg); } }
 /* Corps */
-main { max-width: 480px; margin: auto; padding: 18px calc(20px + env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
+main { max-width: 480px; margin: auto; padding: 18px calc(20px + env(safe-area-inset-right)) calc(var(--tab-h) + env(safe-area-inset-bottom) + 16px) calc(20px + env(safe-area-inset-left)); }
 .page { display: flex; flex-direction: column; gap: 14px; }
 .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 18px; padding: 14px; }
 .marine { background: var(--carte-marine); color: #FFFFFF; border-radius: 18px; padding: 16px; }
@@ -168,13 +171,14 @@ button:disabled { opacity: .55; cursor: default; }
 .coupure { display: flex; align-items: center; gap: 10px; color: var(--rouge); font-size: 13px; font-weight: 600; }
 .coupure span { flex: 1; border-top: 1.5px dashed var(--rouge-pointilles); }
 /* Barre d'onglets */
-nav { position: fixed; z-index: 5; inset: auto 0 0 0; background: var(--marine); border-top: 1px solid var(--filet);
-  padding: 6px calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); }
-nav .onglets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 480px; margin: auto; }
-nav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; min-height: 48px; font-size: 12px; color: var(--onglet-inactif); }
-nav button svg { width: 22px; height: 22px; }
-nav button[aria-current] { color: #FFFFFF; font-weight: 700; }
-nav button[aria-current] svg { stroke-width: 2; }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex;
+  height: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--surface, #fff); border-top: 0.5px solid rgba(127, 127, 127, .3); }
+.tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 44px; background: none; border: 0; color: #8a8a8a; font-size: 11px; }
+.tabbar svg { width: 26px; height: 26px; }
+.tabbar button[aria-current="page"] { color: var(--app-actif); font-weight: 600; }
+body.kb .tabbar { display: none; }
 /* Fenêtres */
 dialog { border: 1px solid var(--bord); border-radius: 18px; padding: 20px; width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); background: var(--carte); color: var(--texte); }
 dialog::backdrop { background: rgb(4 12 22 / .6); }
@@ -192,20 +196,21 @@ dialog ul { padding-left: 20px; }
 </style>
 </head>
 <body>
-<header><div class="bandeau">
-  <div><h1 id="titre">Ma santé</h1><p id="sous-titre"></p></div>
+<header class="appbar">
+  <h1 id="titre">Ma santé</h1>
   <div class="icones">
-    <button id="actualiser" class="icone" aria-label="Actualiser" title="Actualiser" hidden>
+    <button id="actualiser" aria-label="Actualiser" title="Actualiser" hidden>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg>
     </button>
-    <button id="reglages-bouton" class="icone" data-a="settings" aria-label="Réglages" title="Réglages">
+    <button id="reglages-bouton" data-a="settings" aria-label="Réglages" title="Réglages">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>
       </svg>
     </button>
   </div>
-</div></header>
+</header>
 <main>
+  <p id="info-page" aria-live="polite"></p>
   <div id="etat" aria-live="polite"></div>
 
   <form id="connexion" class="carte page" hidden>
@@ -243,11 +248,11 @@ dialog ul { padding-left: 20px; }
     <div id="liste" class="page" style="gap:16px"></div>
   </section>
 </main>
-<nav id="navigation" aria-label="Pages" hidden><div class="onglets">
-  <button data-page="accueil"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>Accueil</button>
-  <button data-page="saisie"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Saisir</button>
-  <button data-page="historique"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Historique</button>
-</div></nav>
+<nav id="navigation" class="tabbar" aria-label="Navigation" hidden>
+  <button data-page="accueil"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>Accueil</button>
+  <button data-page="saisie"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Saisir</button>
+  <button data-page="historique"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Historique</button>
+</nav>
 
 <dialog id="reglages" aria-labelledby="reglages-titre">
   <div id="vue-principale">
@@ -282,7 +287,7 @@ dialog ul { padding-left: 20px; }
 <script>
 'use strict';
 /* Aucune mesure, URL ou phrase de passe dans ce fichier. */
-const APP_VERSION = '2.6';        // MAJEUR.MINEUR
+const APP_VERSION = '2.7';        // MAJEUR.MINEUR
 const APP_DATE = '2026-12-21';    // date de mise en ligne, aaaa-mm-jj
 const API_MIN = 2;                // script minimal : 2 = tour de flancs
 const API_OBJECTIFS = 5;          // script nécessaire pour modifier les objectifs
@@ -435,14 +440,14 @@ function aller(page) {
   if (page === 'accueil') dessinerGraphiques();
   bandeau(); scrollTo(0, 0);
 }
-/** Titre et sous-titre du bandeau, selon la page. */
+/** Ligne d'information sous le bandeau, selon la page (le bandeau ne porte que le nom de l'appli). */
 function bandeau() {
   const pesees = donnees ? avec('poids_kg') : [], der = pesees.at(-1);
-  let titre = 'Ma santé', sous = acces ? '' : 'Connexion';
-  if (acces && pageActive === 'accueil') sous = der ? 'Dernière pesée ' + il(jour(aujourdhui()) - jour(der.date)) : 'Aucune pesée';
-  if (acces && pageActive === 'saisie') { titre = edition ? 'Correction' : 'Nouvelle mesure'; sous = edition ? 'Mesure du ' + dateFr(edition.date) : der ? 'Dernière pesée le ' + dateFr(der.date) : ''; }
-  if (acces && pageActive === 'historique') { titre = 'Historique'; sous = pesees.length ? nb(pesees.length) + (pesees.length > 1 ? ' pesées' : ' pesée') + ' depuis ' + moisAnnee(pesees[0].date).toLowerCase() : 'Aucune pesée'; }
-  $('titre').textContent = titre; $('sous-titre').textContent = sous;
+  let info = '';
+  if (acces && pageActive === 'accueil') info = der ? 'Dernière pesée ' + il(jour(aujourdhui()) - jour(der.date)) : 'Aucune pesée';
+  if (acces && pageActive === 'saisie') info = edition ? 'Correction de la mesure du ' + dateFr(edition.date) : 'Nouvelle mesure' + (der ? ' · dernière pesée le ' + dateFr(der.date) : '');
+  if (acces && pageActive === 'historique') info = pesees.length ? nb(pesees.length) + (pesees.length > 1 ? ' pesées' : ' pesée') + ' depuis ' + moisAnnee(pesees[0].date).toLowerCase() : 'Aucune pesée';
+  $('info-page').textContent = info;
 }
 function ouvrir() {
   $('connexion').hidden = true;
@@ -1062,6 +1067,10 @@ document.addEventListener('visibilitychange', () => {
   if (jourAffiche !== aujourdhui()) { if (!edition && $('date').value === jourAffiche && !idNouvelle) $('date').value = aujourdhui(); jourAffiche = aujourdhui(); if (donnees) afficher(); }
   if (Date.now() - vuLe > 300000) actualiser();
 });
+
+// Clavier ouvert : menu masqué (sinon il remonte au-dessus du clavier sur iPhone).
+document.addEventListener('focusin', e => { if (e.target.matches('input,textarea,select')) document.body.classList.add('kb'); });
+document.addEventListener('focusout', () => document.body.classList.remove('kb'));
 
 construireFormulaire();
 afficherDiagnostic();
