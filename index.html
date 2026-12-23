@@ -71,6 +71,8 @@ h1, h2, h3, p { margin: 0; }
 .appbar button { display: grid; place-items: center; border-radius: 12px; }
 .appbar button svg { width: 22px; height: 22px; }
 .tourne svg { animation: tour 1s linear infinite; }
+#actualiser { position: relative; }
+#actualiser.echec::after { content: ''; position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 4px; background: var(--corail); border: 1.5px solid var(--app); }
 @keyframes tour { to { transform: rotate(360deg); } }
 /* Corps */
 main { max-width: 480px; margin: auto; padding: 18px calc(20px + env(safe-area-inset-right)) calc(var(--tab-h) + env(safe-area-inset-bottom) + 16px) calc(20px + env(safe-area-inset-left)); }
@@ -289,7 +291,7 @@ dialog ul { padding-left: 20px; }
 <script>
 'use strict';
 /* Aucune mesure, URL ou phrase de passe dans ce fichier. */
-const APP_VERSION = '2.8';        // MAJEUR.MINEUR
+const APP_VERSION = '2.9';        // MAJEUR.MINEUR
 const APP_DATE = '2026-12-23';    // date de mise en ligne, aaaa-mm-jj
 const API_MIN = 2;                // script minimal : 2 = tour de flancs
 const API_OBJECTIFS = 5;          // script nécessaire pour modifier les objectifs
@@ -397,20 +399,50 @@ async function appeler(requete) {
     return { ok: false, code: 'reseau', message: 'Pas de réponse du serveur.', details: [] };
   } finally { clearTimeout(minuterie); }
 }
+/* Synchronisation et saisie (convention commune) : pendant une saisie, une synchro ne touche
+   qu'à l'indicateur (icône Actualiser) ; messages et rendu sont différés à la prochaine action. */
+let differe = null, synchroEnCours = false;
+/** Saisie en cours : page Saisir affichée, fenêtre ouverte, ou champ avec le focus. */
+function saisieEnCours() {
+  if (!pageActive) return false;   // pas encore connecté : écran de connexion
+  return pageActive === 'saisie' || $('reglages').open || $('dialogue').open || !!document.activeElement?.matches?.('input,textarea,select');
+}
+function planifierRendu(f) {
+  if (!saisieEnCours()) return f();
+  const avant = differe;
+  differe = avant ? () => { avant(); f(); } : f;
+}
+/** À appeler à chaque action d'Aurélien (onglet, fermeture, enregistrement, annulation). */
+function redessinerDiffere() { const f = differe; differe = null; if (f) f(); }
+const formulaireVide = () => CHAMPS.every(([c]) => !$(c).value) && !$('commentaire').value;
+function indicateur(etat) {
+  $('actualiser').classList.toggle('tourne', etat === 'encours');
+  if (etat !== 'encours') $('actualiser').classList.toggle('echec', etat === 'echec');
+  $('actualiser').setAttribute('aria-label', etat === 'encours' ? 'Synchronisation en cours' : etat === 'echec' ? 'Actualiser (dernière synchronisation échouée)' : 'Actualiser');
+}
 async function actualiser() {
   const demande = acces;
   if (!donnees) message('Chargement des mesures…');
-  const r = await appeler({ action: 'lire' });
+  synchroEnCours = true; indicateur('encours');
+  let r;
+  try { r = await appeler({ action: 'lire' }); } finally { synchroEnCours = false; }
+  indicateur(r.ok ? 'ok' : 'echec');
   if (acces !== demande) return false;           // déconnexion entre-temps
   diag.lecture = { heure: new Date(), ok: r.ok, message: r.message, details: (r.details || []).map(d => typeof d === 'string' ? d : d.message), version: apiDe(r), nb: r.ok ? r.mesures.length : null, anomalies: r.ok ? r.anomalies.length : null };
-  afficherDiagnostic();
   if (!r.ok) {
-    if (r.code === 'acces') { deconnecter(false); message(r.message, 'erreur'); }
-    else message(donnees ? 'Mise à jour impossible : données de la dernière connexion.' : r.message, 'erreur', (donnees ? [r.message] : []).concat(diag.lecture.details), ['Réessayer', actualiser]);
+    planifierRendu(() => {
+      afficherDiagnostic();
+      if (r.code === 'acces') { deconnecter(false); message(r.message, 'erreur'); }
+      else message(donnees ? 'Mise à jour impossible : données de la dernière connexion.' : r.message, 'erreur', (donnees ? [r.message] : []).concat(diag.lecture.details), ['Réessayer', actualiser]);
+    });
     return false;
   }
   donnees = { mesures: normaliser(r.mesures), parametres: r.parametres, anomalies: r.anomalies };
   retenir();
+  planifierRendu(() => rendreApresLecture(r));
+  return true;
+}
+function rendreApresLecture(r) {
   const anciens = r.mesures.filter(m => /(^|[^a-zà-ÿ])(hanches|flancs)\s*=/i.test(m.commentaire || ''));
   const api = apiDe(r);
   if (api === null || api < API_MIN) message('Script à mettre à jour (version ' + (api ?? '?') + ', ' + API_MIN + ' requise).', 'erreur', ['Apps Script : Déployer > Gérer les déploiements > crayon > Version : Nouvelle version > Déployer.']);
@@ -418,7 +450,6 @@ async function actualiser() {
   else if (r.anomalies.length) message('Des lignes du Sheet sont illisibles.', 'erreur', r.anomalies.map(a => 'Ligne ' + a.ligne + ' : ' + a.colonnes.join(', ')));
   else if (api !== null && api >= API_MIN && !anciens.length && !$('etat').querySelector('.succes')) message('');
   afficher();
-  return true;
 }
 /** Un champ absent (ancienne version du script ou copie gardée) devient une case vide. */
 function normaliser(mesures) {
@@ -787,6 +818,7 @@ const pareil = (a, b) => ['date', 'commentaire', ...CHAMPS.map(c => c[0])].every
 async function enregistrer(e) {
   e.preventDefault();
   if (enCours) return;
+  redessinerDiffere();
   const { m, problemes } = lireFormulaire();
   fautes(problemes); message('');
   if (problemes.length) return;
@@ -1023,11 +1055,7 @@ $('deconnecter').addEventListener('click', async () => {
   $('reglages').close();
   if (await confirmer('Se déconnecter ?', ['L\'URL, la phrase et les données gardées sur cet appareil seront effacées.', 'Tes mesures restent dans le Sheet.'], 'Déconnexion')) { deconnecter(); message(''); }
 });
-$('actualiser').addEventListener('click', async () => {
-  if (enCours || $('actualiser').classList.contains('tourne')) return;
-  $('actualiser').classList.add('tourne');
-  try { await actualiser(); } finally { $('actualiser').classList.remove('tourne'); }
-});
+$('actualiser').addEventListener('click', () => { if (!enCours && !synchroEnCours) actualiser(); });
 
 /* ---------- Démarrage ---------- */
 $('connexion').addEventListener('submit', async e => {
@@ -1043,7 +1071,8 @@ $('connexion').addEventListener('submit', async e => {
   $('phrase').value = '';
   ouvrir();
 });
-$('navigation').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) { message(''); aller(b.dataset.page); } });
+$('navigation').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) { redessinerDiffere(); message(''); aller(b.dataset.page); } });
+$('reglages').addEventListener('close', () => setTimeout(() => { if (!saisieEnCours()) redessinerDiffere(); }));
 $('formulaire').addEventListener('submit', enregistrer);
 $('formulaire').addEventListener('input', () => { sauverBrouillon(); indiceDate(); });
 $('formulaire').addEventListener('keydown', e => {   // Entrée passe au champ suivant
@@ -1051,7 +1080,7 @@ $('formulaire').addEventListener('keydown', e => {   // Entrée passe au champ s
   e.preventDefault();
   const c = [...$('formulaire').querySelectorAll('input, #enregistrer')]; c[c.indexOf(e.target) + 1].focus();
 });
-$('annuler').addEventListener('click', () => { if (enCours) return; viderFormulaire(); ecrireCle(CLES.brouillon, null); indices(); message(''); aller('historique'); });
+$('annuler').addEventListener('click', () => { if (enCours) return; redessinerDiffere(); viderFormulaire(); ecrireCle(CLES.brouillon, null); indices(); message(''); aller('historique'); });
 let largeur = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== largeur) { largeur = innerWidth; dessinerGraphiques(); } });
 // Retour dans l'application : date du jour et données à jour.
@@ -1059,8 +1088,13 @@ let vuLe = Date.now(), jourAffiche = aujourdhui();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { vuLe = Date.now(); return; }
   if (!acces || enCours) return;
-  if (jourAffiche !== aujourdhui()) { if (!edition && $('date').value === jourAffiche && !idNouvelle) $('date').value = aujourdhui(); jourAffiche = aujourdhui(); if (donnees) afficher(); }
-  if (Date.now() - vuLe > 300000) actualiser();
+  if (jourAffiche !== aujourdhui()) {
+    // Après minuit : la date n'est avancée que si aucune saisie n'est commencée.
+    if (!edition && !idNouvelle && $('date').value === jourAffiche && formulaireVide() && document.activeElement !== $('date')) { $('date').value = aujourdhui(); indiceDate(); }
+    jourAffiche = aujourdhui();
+    if (donnees) planifierRendu(afficher);
+  }
+  if (Date.now() - vuLe > 300000 && !synchroEnCours) actualiser();
 });
 
 // Clavier ouvert : menu masqué (sinon il remonte au-dessus du clavier sur iPhone).
