@@ -98,6 +98,7 @@ main { max-width: 480px; margin: auto; padding: 18px calc(20px + env(safe-area-i
 .jauge .curseur { position: absolute; top: 15px; width: 18px; height: 18px; margin-left: -9px; border-radius: 9px; background: #FFFFFF; border: 3px solid var(--carte-marine); }
 .jauge .etiquette { position: absolute; top: 38px; font-size: 12px; font-weight: 500; transform: translateX(-50%); white-space: nowrap; }
 .tuiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tuiles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .tuile .nom { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--texte2); }
 .point { width: 8px; height: 8px; border-radius: 4px; background: var(--vert-point); flex: none; }
 .tuile .valeur { margin-top: 6px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
@@ -144,6 +145,9 @@ button:disabled { opacity: .55; cursor: default; }
 /* Segments */
 .segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; border-radius: 12px; background: var(--seg-fond); border: 1px solid var(--seg-bord); }
 .segments button { height: 44px; border-radius: 9px; font-size: 14px; text-align: center; color: var(--seg-inactif); }
+.segments.sur-marine { margin-top: 12px; background: var(--g-vide); border: 0; }
+.segments.sur-marine button { color: var(--sur-marine2); }
+.segments.sur-marine button[aria-pressed=true] { background: #FFFFFF; color: var(--marine); }
 .segments button[aria-pressed=true] { background: var(--seg-actif); color: var(--seg-actif-texte); font-weight: 700; box-shadow: 0 1px 2px rgba(15, 39, 64, .15); }
 /* Historique */
 .groupe h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texte2); }
@@ -258,11 +262,9 @@ dialog ul { padding-left: 20px; }
   <div id="vue-principale">
     <h2 id="reglages-titre">Réglages</h2>
     <h3>Accueil</h3>
-    <p class="discret">Graphiques de mensurations affichés sous les tuiles :</p>
-    <div id="choix-graphes"></div>
-    <p class="discret" style="margin:10px 0 8px">Période des graphiques :</p>
-    <div id="choix-periode" class="segments" role="group" aria-label="Période des graphiques"></div>
-    <p class="discret" style="margin-top:8px">Ces choix sont gardés sur cet appareil.</p>
+    <p class="discret" style="margin-bottom:8px">Mensuration de la grande carte, en haut :</p>
+    <div id="choix-principale" class="segments" role="group" aria-label="Mensuration de la grande carte"></div>
+    <p class="discret" style="margin-top:8px">Gardé sur cet appareil. Les autres mensurations restent dans les tuiles.</p>
     <button id="ouvrir-objectifs" class="rangee" hidden><span>Objectifs</span>
       <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
     <details id="diagnostic"><summary>Diagnostic</summary><div id="diagnostic-corps"></div></details>
@@ -287,8 +289,8 @@ dialog ul { padding-left: 20px; }
 <script>
 'use strict';
 /* Aucune mesure, URL ou phrase de passe dans ce fichier. */
-const APP_VERSION = '2.7';        // MAJEUR.MINEUR
-const APP_DATE = '2026-12-21';    // date de mise en ligne, aaaa-mm-jj
+const APP_VERSION = '2.8';        // MAJEUR.MINEUR
+const APP_DATE = '2026-12-23';    // date de mise en ligne, aaaa-mm-jj
 const API_MIN = 2;                // script minimal : 2 = tour de flancs
 const API_OBJECTIFS = 5;          // script nécessaire pour modifier les objectifs
 const BALANCE = [
@@ -299,8 +301,8 @@ const CORPS = [['tour_taille_cm', 'Tour de taille', 'cm', 'taille'], ['tour_flan
   ['tour_poitrine_cm', 'Tour de poitrine', 'cm', 'poitrine'], ['tour_cou_cm', 'Tour de cou', 'cm', 'cou']];
 const CHAMPS = BALANCE.concat(CORPS);
 const METHODES = "Taille : au nombril, ventre relâché, après une expiration normale. Flancs (poignées d'amour) : debout, pieds joints, ventre relâché, en fin d'expiration ; ruban horizontal juste au-dessus des os du bassin, au plus large des flancs, toujours au même endroit.";
-const GRAPHES_CHOIX = [['tour_taille_cm', 'Tour de taille'], ['tour_flancs_cm', 'Tour de flancs'], ['tour_poitrine_cm', 'Tour de poitrine']];
-const PERIODES = [['6m', '6 mois', 183], ['2a', '2 ans', 731], ['tout', 'Tout', 0]];
+const PRINCIPALES = [['tour_taille_cm', 'Taille'], ['tour_flancs_cm', 'Flancs'], ['tour_poitrine_cm', 'Poitrine']];
+const PERIODES = [['tout', 'Tout', 0], ['1a', '1 an', 365], ['6m', '6 mois', 183], ['3m', '3 mois', 92]];   // graphique du poids
 const INTERRUPTION = 60;      // jours : au-delà, la courbe est coupée
 const ETENDUE_MIN = 14;       // jours couverts au minimum pour annoncer une tendance
 const SEUIL_STABLE = 0.1;     // par semaine
@@ -324,9 +326,9 @@ let acces = null, donnees = null, edition = null, idNouvelle = null, enCours = f
 let affichage = (() => {
   let a = null;
   try { a = JSON.parse(localStorage.getItem(CLES.affichage)); } catch { /* stockage indisponible */ }
-  const graphes = Array.isArray(a?.graphes) ? a.graphes.filter(c => GRAPHES_CHOIX.some(g => g[0] === c)) : ['tour_taille_cm'];
-  const periode = PERIODES.some(p => p[0] === a?.periode) ? a.periode : '2a';
-  return { graphes, periode };
+  const principale = PRINCIPALES.some(p => p[0] === a?.principale) ? a.principale : 'tour_taille_cm';
+  const periode = PERIODES.some(p => p[0] === a?.periode) ? a.periode : '1a';
+  return { principale, periode };
 })();
 
 /* ---------- Outils ---------- */
@@ -524,7 +526,7 @@ function afficherResume() {
   const zone = $('resume');
   zone.replaceChildren();
   if (!donnees) return;
-  zone.append(carteTaille(), cartePoids(), tuiles());
+  zone.append(carteMensuration(affichage.principale), cartePoids(), tuiles(affichage.principale));
   $('calculs').textContent = 'Tendance : pente de la droite de régression, par semaine, avec au moins ' + (param('pesees_min_tendance') ?? 4) +
     ' mesures réparties sur ' + ETENDUE_MIN + ' jours, dans les ' + (param('fenetre_tendance_jours') ?? 56) + ' derniers jours (sinon ' +
     (param('fenetre_tendance_large_jours') ?? 112) + '). Stable : moins de ' + nb(SEUIL_STABLE) + ' par semaine. Écart : différence avec la mesure précédente. ' +
@@ -533,34 +535,45 @@ function afficherResume() {
     'Mensurations prises avant le ' + (debutMens() ? dateFr(debutMens()) : '?') + ' : affichées mais non utilisées.';
 }
 
-function carteTaille() {
-  const liste = valides('tour_taille_cm'), der = liste.at(-1), prec = liste.at(-2);
-  const cible = param('tour_taille_cible_cm'), alerte = alerteTaille();
-  const c = el('section', { classe: 'marine', id: 'carte-taille' }, el('div', { classe: 'entete' }, el('h2', {}, 'Tour de taille'), el('span', {}, der ? dateFr(der.date) : '')));
+/** Repères d'une mensuration : cible et alerte (null si aucun). */
+function reperesMensuration(cle) {
+  if (cle === 'tour_taille_cm') return { cible: param('tour_taille_cible_cm'), alerte: alerteTaille() };
+  if (cle === 'tour_flancs_cm') return { cible: param('tour_flancs_cible_cm'), alerte: null };
+  return { cible: null, alerte: null };
+}
+const NOMS_MENS = { tour_taille_cm: 'Tour de taille', tour_flancs_cm: 'Tour de flancs', tour_poitrine_cm: 'Tour de poitrine', tour_cou_cm: 'Tour de cou' };
+const AIDE_MENS = { tour_taille_cm: 'au nombril, ventre relâché', tour_flancs_cm: 'juste au-dessus des os du bassin, au plus large des flancs', tour_poitrine_cm: 'au plus large, bras le long du corps' };
+/** Grande carte du haut : la mensuration choisie dans Réglages. */
+function carteMensuration(cle) {
+  const liste = valides(cle), der = liste.at(-1), prec = liste.at(-2), nom = NOMS_MENS[cle];
+  const { cible, alerte } = reperesMensuration(cle);
+  const coloree = cle !== 'tour_poitrine_cm';   // baisse favorable ; poitrine neutre (une hausse peut venir du muscle)
+  const c = el('section', { classe: 'marine', id: 'carte-principale', 'data-cle': cle }, el('div', { classe: 'entete' }, el('h2', {}, nom), el('span', {}, der ? dateFr(der.date) : '')));
   if (!der) {
     c.append(el('div', { classe: 'chiffre' }, el('span', { classe: 'heros' }, '—'), el('span', { classe: 'unite' }, 'cm')),
-      el('p', { classe: 'texte', style: 'margin-top:6px' }, 'À mesurer : au nombril, ventre relâché.' + (avec('tour_taille_cm').length ? ' Les anciennes mesures ne sont pas utilisées.' : '')));
+      el('p', { classe: 'texte', style: 'margin-top:6px' }, 'À mesurer : ' + AIDE_MENS[cle] + '.' + (avec(cle).length ? ' Les anciennes mesures ne sont pas utilisées.' : '')));
   } else {
-    const v = der.tour_taille_cm, e = prec ? arrondi(v - prec.tour_taille_cm) : null;
+    const v = der[cle], e = prec ? arrondi(v - prec[cle]) : null;
     c.append(el('div', { classe: 'chiffre' }, el('span', { classe: 'heros' }, nb(v, 1)), el('span', { classe: 'unite' }, 'cm'),
-      e === null ? null : el('span', { classe: 'ecart ' + (e < 0 ? 'favorable' : e > 0 ? 'defavorable' : 'neutre'), title: 'Écart avec le ' + dateFr(prec.date) }, e === 0 ? '= 0 cm' : signe(e) + ' cm')));
+      e === null ? null : el('span', { classe: 'ecart ' + (!coloree || e === 0 ? 'neutre' : e < 0 ? 'favorable' : 'defavorable'), title: 'Écart avec le ' + dateFr(prec.date) }, e === 0 ? '= 0 cm' : signe(e) + ' cm')));
     let p = '';
     if (cible !== null && v <= cible) p = 'Cible de ' + nb(cible) + ' cm atteinte.';
     else if (alerte !== null && v >= alerte) p = 'Au-dessus de l\'alerte de ' + nb(alerte) + ' cm.';
     else if (cible !== null) p = 'Encore ' + nb(arrondi(v - cible)) + ' cm jusqu\'à la cible.';
     else if (alerte !== null) p = nb(arrondi(alerte - v)) + ' cm sous l\'alerte.';
+    else if (cle === 'tour_flancs_cm') p = 'Pas encore de cible.';
     if (p) c.append(el('p', { classe: 'texte', style: 'margin-top:6px' }, p));
-    const t = tendance(liste, 'tour_taille_cm');
+    const t = tendance(liste, cle);
     if (t.pente !== null) c.append(el('p', { classe: 'faible', style: 'margin-top:4px' }, texteTendance(t, 'cm', 'mesure')));
   }
-  if (cible !== null || alerte !== null) c.append(jauge(der ? der.tour_taille_cm : null, cible, alerte));
+  if (cible !== null || alerte !== null) c.append(jauge(der ? der[cle] : null, cible, alerte));
   return c;
 }
 function jauge(v, cible, alerte) {
   const pts = [cible, alerte, v].filter(x => x !== null);
   const lo = Math.floor(Math.min(...pts) - 5), hi = Math.ceil(Math.max(...pts) + 2.5), pct = x => (x - lo) / (hi - lo) * 100;
   const a = cible !== null ? pct(cible) : 0, b = alerte !== null ? pct(alerte) : 100, bord = x => Math.min(90, Math.max(10, x));
-  const j = el('div', { classe: 'jauge', role: 'img', 'aria-label': 'Jauge du tour de taille' + (v !== null ? ' : ' + nb(v, 1) + ' cm' : '') +
+  const j = el('div', { classe: 'jauge', role: 'img', 'aria-label': 'Jauge' + (v !== null ? ' : ' + nb(v, 1) + ' cm' : '') +
     (cible !== null ? ', cible ' + nb(cible) + ' cm' : '') + (alerte !== null ? ', alerte ' + nb(alerte) + ' cm' : '') });
   j.append(el('div', { classe: 'barre', style: `background:linear-gradient(90deg,var(--jauge-bas) 0 ${a}%,var(--jauge-milieu) ${a}% ${b}%,var(--jauge-haut) ${b}%)` }));
   if (cible !== null) j.append(el('div', { classe: 'trait', style: `left:${a}%;background:var(--anis)` }), el('span', { classe: 'etiquette', style: `left:${bord(a)}%;color:var(--anis)` }, 'cible ' + nb(cible)));
@@ -582,31 +595,36 @@ function cartePoids() {
   const depuis = jour(aujourdhui()) - jour(der.date), limite = param('alerte_pesee_jours') ?? 21;
   if (depuis > limite) c.append(el('p', { classe: 'corail mini', style: 'margin-top:6px;font-weight:600' }, 'Pesée à faire : plus de ' + nb(limite) + ' jours.'));
   if (t.pente !== null && Math.abs(t.pente) > VARIATION_RAPIDE) c.append(el('p', { classe: 'corail mini', style: 'margin-top:6px' }, 'Variation rapide. Si elle est involontaire ou inexpliquée, parles-en à un médecin.'));
-  c.append(el('div', { id: 'graphe-poids' }));
+  c.append(el('div', { id: 'graphe-poids' }), el('div', { id: 'periode-poids', classe: 'segments sur-marine', role: 'group', 'aria-label': 'Période du graphique' },
+    ...PERIODES.map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(affichage.periode === k), clic: e => {
+      affichage.periode = k; sauverAffichage();
+      for (const b of e.currentTarget.parentElement.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
+      dessinerGraphiques(); } }, t))));
   return c;
 }
 function tuile(id, nom, valeur, unite, ligne2, classe, point) {
   return el('div', { classe: 'carte tuile', id }, el('div', { classe: 'nom' }, nom, point ? el('span', { classe: 'point', title: 'du bon côté du repère' }) : null),
     el('div', { classe: 'valeur' }, valeur, el('small', {}, ' ' + unite)), el('div', { classe: 'ligne2 ' + (classe || '') }, ligne2));
 }
-function tuiles() {
+function tuileMensuration(cle) {
+  const court = { tour_taille_cm: 'taille', tour_flancs_cm: 'flancs', tour_poitrine_cm: 'poitrine', tour_cou_cm: 'cou' }[cle];
+  const nom = NOMS_MENS[cle], id = 'tuile-' + court;
+  const l = valides(cle), m = l.at(-1), mp = l.at(-2);
+  if (!m) return tuile(id, nom, '—', 'cm', 'à mesurer');
+  const v = m[cle];
+  if (cle === 'tour_cou_cm') {
+    const max = param('tour_cou_max_cm'), ok = max === null || v < max;
+    return tuile(id, nom, nb(v, 1), 'cm', max === null ? dateFr(m.date) : ok ? 'sous l\'alerte de ' + nb(max) : 'alerte de ' + nb(max) + ' atteinte', ok ? 'vert' : 'rouge', max !== null && ok);
+  }
+  const { cible, alerte } = reperesMensuration(cle), e = mp ? arrondi(v - mp[cle]) : null, coloree = cle !== 'tour_poitrine_cm';
+  const ligne2 = e !== null ? (e === 0 ? '= 0 cm' : signe(e) + ' cm') : cible !== null ? 'cible ' + nb(cible) : cle === 'tour_flancs_cm' ? 'pas encore de cible' : dateFr(m.date);
+  const bon = (cible !== null && v <= cible) || (cible === null && alerte !== null && v < alerte);
+  return tuile(id, nom, nb(v, 1), 'cm', ligne2, e !== null && coloree ? (e < 0 ? 'vert' : e > 0 ? 'rouge' : '') : '', coloree && bon);
+}
+function tuiles(principale) {
   const g = el('div', { classe: 'tuiles' });
-  // Flancs
-  const fl = valides('tour_flancs_cm'), f = fl.at(-1), fp = fl.at(-2), fc = param('tour_flancs_cible_cm');
-  if (!f) g.append(tuile('tuile-flancs', 'Tour de flancs', '—', 'cm', 'à mesurer'));
-  else {
-    const e = fp ? arrondi(f.tour_flancs_cm - fp.tour_flancs_cm) : null;
-    g.append(tuile('tuile-flancs', 'Tour de flancs', nb(f.tour_flancs_cm, 1), 'cm',
-      e !== null ? (e === 0 ? '= 0 cm' : signe(e) + ' cm') : fc !== null ? 'cible ' + nb(fc) : 'pas encore de cible',
-      e !== null ? (e < 0 ? 'vert' : e > 0 ? 'rouge' : '') : '', fc !== null && f.tour_flancs_cm <= fc));
-  }
-  // Cou
-  const co = valides('tour_cou_cm').at(-1), max = param('tour_cou_max_cm');
-  if (!co) g.append(tuile('tuile-cou', 'Tour de cou', '—', 'cm', 'à mesurer'));
-  else {
-    const ok = max === null || co.tour_cou_cm < max;
-    g.append(tuile('tuile-cou', 'Tour de cou', nb(co.tour_cou_cm, 1), 'cm', max === null ? dateFr(co.date) : ok ? 'sous l\'alerte de ' + nb(max) : 'alerte de ' + nb(max) + ' atteinte', ok ? 'vert' : 'rouge', max !== null && ok));
-  }
+  // Taille, flancs et cou, sauf la mensuration de la grande carte
+  g.append(...['tour_taille_cm', 'tour_flancs_cm', 'tour_cou_cm'].filter(c => c !== principale).map(tuileMensuration));
   // Masse grasse et masse maigre (calculées à partir de l'estimation de la balance)
   const comp = avec('poids_kg').filter(m => m.masse_grasse_pct !== null), dc = comp.at(-1);
   const cg = param('masse_grasse_cible_pct'), mini = param('masse_maigre_min_kg');
@@ -633,27 +651,12 @@ function dessinerGraphiques() {
   if ($('accueil').hidden || !donnees) return;
   zone.replaceChildren();
   if (!donnees.mesures.length) return;
-  const { debut, fin } = bornes(), mens = debutMens();
+  const { debut, fin } = bornes();
   const gp = $('graphe-poids');
   if (gp) {
     const bas = param('poids_indicatif_bas_kg'), haut = param('poids_indicatif_haut_kg'), repere = param('poids_repere_kg');
     gp.replaceChildren(graphe('Poids', 'kg', avec('poids_kg').map(m => ({ j: jour(m.date), v: m.poids_kg, date: m.date })),
       bas !== null && haut !== null ? { bande: [bas, haut] } : { lignes: repere !== null ? [[repere, 'anis']] : [] }, debut, fin));
-  }
-  for (const [cle, nom] of GRAPHES_CHOIX) {
-    if (!affichage.graphes.includes(cle)) continue;
-    const lignes = cle === 'tour_taille_cm' ? [[param('tour_taille_cible_cm'), 'anis', 'cible'], [alerteTaille(), 'corail', 'alerte']]
-      : cle === 'tour_flancs_cm' ? [[param('tour_flancs_cible_cm'), 'anis', 'cible']] : [];
-    const actives = lignes.filter(l => l[0] !== null);
-    const carte = el('section', { classe: 'marine', 'data-graphe': cle }, el('div', { classe: 'entete' }, el('h2', {}, nom),
-      el('span', {}, ...actives.flatMap((l, i) => [i ? ' · ' : '', el('span', { style: 'color:var(--' + l[1] + ')' }, l[2] + ' ' + nb(l[0]))]))));
-    const pts = avec(cle).map(m => ({ j: jour(m.date), v: m[cle], date: m.date, ancien: m.date < mens }));
-    if (!pts.length) carte.append(el('p', { classe: 'faible', style: 'margin-top:8px' }, 'Aucune mesure pour l\'instant.'));
-    else {
-      carte.append(graphe(nom, 'cm', pts, { lignes: actives }, debut, fin));
-      if (pts.some(p => p.ancien && p.j >= debut)) carte.append(el('p', { classe: 'faible', style: 'margin-top:6px' }, 'Points gris : mesures d\'avant le ' + dateFr(mens) + ', non utilisées.'));
-    }
-    zone.append(carte);
   }
 }
 function graphe(titre, unite, tous, reperes, debut, fin) {
@@ -686,7 +689,7 @@ function graphe(titre, unite, tous, reperes, debut, fin) {
   else for (let a = a1; a <= a2; a++) for (let m = 0; m < 12; m += fin - debut > 250 ? 2 : 1)
     reps.push([`${a}-${String(m + 1).padStart(2, '0')}-01`, ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][m]]);
   let dernierX = -99;
-  for (const [iso, t] of reps) { const x = X(jour(iso)); if (jour(iso) < debut - 45 || x - dernierX < 36 || x > L - 16) continue; dernierX = x;
+  for (const [iso, t] of reps) { const x = X(jour(iso)); if (jour(iso) < debut - (fin - debut > 500 ? 45 : 0) || x - dernierX < 36 || x > L - 16) continue; dernierX = x;
     s.append(svg('text', { x: Math.max(x, g + 2), y: H - 5 }, t)); }
   let chemin = '';
   pts.forEach((p, i) => { const q = pts[i - 1]; const lie = q && p.j - q.j <= INTERRUPTION && !q.ancien && !p.ancien; if (!p.ancien) chemin += (lie ? 'L' : 'M') + X(p.j).toFixed(1) + ' ' + Y(p.v).toFixed(1); });
@@ -1003,16 +1006,8 @@ $('objectifs').addEventListener('submit', async e => {
 /* ---------- Réglages ---------- */
 function sauverAffichage() { try { localStorage.setItem(CLES.affichage, JSON.stringify(affichage)); } catch { /* stockage indisponible */ } }
 function remplirReglages() {
-  $('choix-graphes').replaceChildren(...GRAPHES_CHOIX.map(([cle, nom]) => {
-    const c = el('input', { type: 'checkbox', id: 'choix-' + cle, checked: affichage.graphes.includes(cle) });
-    c.addEventListener('change', () => {
-      affichage.graphes = GRAPHES_CHOIX.map(g => g[0]).filter(k => $('choix-' + k).checked);
-      sauverAffichage(); dessinerGraphiques();
-    });
-    return el('label', { classe: 'case' }, c, el('span', {}, nom));
-  }));
-  $('choix-periode').replaceChildren(...PERIODES.map(([c, t]) => el('button', { type: 'button', 'aria-pressed': String(affichage.periode === c),
-    clic: () => { affichage.periode = c; sauverAffichage(); remplirReglages(); dessinerGraphiques(); } }, t)));
+  $('choix-principale').replaceChildren(...PRINCIPALES.map(([c, t]) => el('button', { type: 'button', 'aria-pressed': String(affichage.principale === c),
+    clic: () => { affichage.principale = c; sauverAffichage(); remplirReglages(); afficherResume(); dessinerGraphiques(); } }, t)));
 }
 function vueReglages(objectifs) {
   $('vue-principale').hidden = objectifs; $('vue-objectifs').hidden = !objectifs;
